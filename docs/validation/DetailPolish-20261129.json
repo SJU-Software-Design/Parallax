@@ -36,10 +36,10 @@
     "independentNativeProcesses": 7,
     "nativePassed": true,
     "productionStorageUnchanged": true,
-    "captures": 0,
     "osInput": 0,
     "runtimeSourcesUnchangedFromFinalPlayer": 294,
-    "generatedEditorSourceHashesMatched": 412
+    "generatedEditorSourceHashesMatched": 412,
+    "initialCodeValidationCaptureCount": 0
   },
   "preservedRelatedCodeEvidence": {
     "status": "Earlier native counterweight result for unchanged relevant runtime code; not rerun in the final DLL",
@@ -48,8 +48,8 @@
     "nativeCounterweightSkippedAssertions": 11
   },
   "limits": [
-    "The seven standard native phases exclude the optional polish phase. A separate polish run stopped at the Tutorial standing-on-prop notice assertion before reaching Gallery right-wall native validation. The fixture reads the old private message field while the active Glass UI can emit an InteractionWarning event. The cause is not conclusively resolved; do not count the native wall check as passed.",
-    "Right-wall implementation, prepared-scene batching flags and Editor geometry were checked. Rendered pixels, subjective handling/readability and unassisted full-game completion are not verified.",
+    "The standard 2249 native phases exclude optional polish. The earlier full optional run still stops at the Tutorial notice assertion. A later direct Gallery probe in the capture copy passed 19 checks; see photoFollowup for its scope. This does not resolve the full optional sequence.",
+    "Right-wall implementation, prepared-scene batching flags, Editor geometry and the supplied before/after native-camera renders were inspected. Continuous subjective handling and unassisted whole-game completion remain unverified.",
     "The initial absolute book-size lock was withdrawn. Ordinary perspective may change size while aiming; release adds no further shrink. Six successful placement paths do not guarantee every aim is accepted.",
     "Editor checks require a non-playing batch Editor; the carry fixture also requires a generated Builds project. They open prepared scenes and use D-drive default report paths, so use a disposable generated validation project."
   ],
@@ -305,5 +305,26 @@
       }
     ],
     "failureHistory": "First recheck omitted two required fixture options; second recheck passed with isolated save and Gallery installer enabled. No game implementation changed."
+  },
+  "photoFollowup": {
+    "date": "2026-11-29",
+    "comparisonPairs": 17,
+    "publishedCameraRenders": 34,
+    "allCapturedFramesIncludingReframing": 38,
+    "sourceBefore": "33389e1161bba99f1d55af889b17b1ce044893c4",
+    "sourceAfter": "388b655365a76480d731d798cf51f9178db2b156",
+    "resolution": "1920x1080",
+    "matchedCameraAndProgress": true,
+    "originalImagesUnedited": true,
+    "beforeAfterDocument": "docs/review/detail-polish-20261129/README.md",
+    "captureEvidence": "docs/review/detail-polish-20261129/capture-evidence.json",
+    "targetedGalleryDiagnosticChecks": 19,
+    "targetedGalleryDiagnosticPassed": true,
+    "diagnosticCopyOnly": true,
+    "onlyGameMethodInstrumented": "ParallaxGameShell.Awake photo-bootstrap call",
+    "sourceScenesMaterialsAndBatchingRetained": true,
+    "fullOptionalPolishNoticeFailureStillUnresolved": true,
+    "unassistedPlaythroughVerified": false,
+    "osInput": 0
   }
 }
