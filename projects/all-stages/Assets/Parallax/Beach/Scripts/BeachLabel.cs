@@ -1,4 +1,3 @@
-using System;
 using UnityEngine;
 
 namespace ShadeLink.Beach
@@ -6,21 +5,28 @@ namespace ShadeLink.Beach
     public sealed class BeachLabel : MonoBehaviour
     {
         public string caption;
-        public float size = .22f;
-        public Color color = Color.white;
-        public FontStyle style = FontStyle.Normal;
+        public float size=.22f;
+        public Color color=Color.white;
+        public FontStyle style=FontStyle.Normal;
+        public Font fontOverride;
+        public float maximumWidth,maximumHeight;
+        Material ownedMaterial;
         void Start()
         {
-            var font = FindFirstObjectByType<BeachGame>().font;
-            var text = gameObject.AddComponent<TextMesh>(); text.text = caption; text.font = font; text.fontSize = 96;
-            text.characterSize = size / 10; text.anchor = TextAnchor.MiddleCenter; text.alignment = TextAlignment.Center; text.color = color;
-            text.fontStyle = style;
-            var material = new Material(Shader.Find("ShadeLink/WorldText")); material.mainTexture = font.material.mainTexture;
-            GetComponent<MeshRenderer>().sharedMaterial = material;
-            GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            Font.textureRebuilt += UpdateFont;
+            var font=fontOverride!=null?fontOverride:FindFirstObjectByType<BeachGame>().font;
+            font.RequestCharactersInTexture(caption??string.Empty,96,style);
+            var text=gameObject.AddComponent<TextMesh>();text.text=caption;text.font=font;text.fontSize=96;
+            text.characterSize=size/10;text.anchor=TextAnchor.MiddleCenter;text.alignment=TextAlignment.Center;text.color=color;text.fontStyle=style;
+            text.lineSpacing=1.12f;
+            Bounds bounds=GetComponent<Renderer>().localBounds;float fit=1;
+            if(maximumWidth>0&&bounds.size.x>maximumWidth)fit=Mathf.Min(fit,maximumWidth/bounds.size.x);
+            if(maximumHeight>0&&bounds.size.y>maximumHeight)fit=Mathf.Min(fit,maximumHeight/bounds.size.y);
+            text.characterSize*=fit;
+            ownedMaterial=new Material(Shader.Find("ShadeLink/WorldText"));ownedMaterial.mainTexture=font.material.mainTexture;
+            var renderer=GetComponent<MeshRenderer>();renderer.sharedMaterial=ownedMaterial;renderer.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+            Font.textureRebuilt+=UpdateFont;
         }
-        void UpdateFont(Font font) { var mesh = GetComponent<TextMesh>(); if (mesh != null && font == mesh.font) GetComponent<Renderer>().sharedMaterial.mainTexture = font.material.mainTexture; }
-        void OnDestroy() { Font.textureRebuilt -= UpdateFont; }
+        void UpdateFont(Font font){var mesh=GetComponent<TextMesh>();if(mesh!=null&&font==mesh.font&&ownedMaterial!=null)ownedMaterial.mainTexture=font.material.mainTexture;}
+        void OnDestroy(){Font.textureRebuilt-=UpdateFont;if(ownedMaterial!=null){if(Application.isPlaying)Destroy(ownedMaterial);else DestroyImmediate(ownedMaterial);}}
     }
 }

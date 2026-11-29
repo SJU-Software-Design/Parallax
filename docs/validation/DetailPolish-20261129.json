@@ -1,0 +1,309 @@
+{
+  "date": "2026-11-29",
+  "baseHead": "33389e1161bba99f1d55af889b17b1ce044893c4",
+  "changes": [
+    "Use existing bronze/NanumMyeongjo museum plaques and wood/NotoSansKR beach signs; remove selected floating instructions and keep only E를 눌러 출항 for departure.",
+    "Reuse four existing artwork catalogue plaques; retain the bottle title only.",
+    "Restore comfortable perspective-based scale placement and improve floor-contact sliding/lifting without extra scale reduction on release.",
+    "Exclude the entire moved right-window wall from static batching.",
+    "Keep a latched moving counterweight opaque and separate the rising canopy from fixed floors.",
+    "Expand workshop shade/workspace and add a recognizable load tray, grooved pulley wheels, wrapped ropes and load-driven rotation.",
+    "Correct workshop title/description placement and color; remove residual mirror and garden captions.",
+    "Protect Editor check entry points and restore original scene/root state even when fixture initialization fails."
+  ],
+  "tutorial": {
+    "runtimeUnchangedFromBase": true,
+    "originalFiles": [
+      "projects/all-stages/Assets/Parallax/Tutorial/Scripts/TutorialGame.cs",
+      "projects/all-stages/Assets/Parallax/Tutorial/Scripts/TutorialGame.Progress.cs",
+      "projects/all-stages/Assets/Parallax/Shared/Scripts/GameProgress.cs"
+    ],
+    "positionGatingAdded": false,
+    "extraSizeToleranceAdded": false
+  },
+  "verification": {
+    "unity": "6000.3.24f1",
+    "target": "Windows x64 Mono",
+    "scenes": 5,
+    "buildErrors": 0,
+    "buildWarnings": 23,
+    "assemblySha256": "981E77D191A72CE636887523984A4CC7A2A2BC492C39314B45D8DBC69096CA4C",
+    "coreEditorChecks": 125,
+    "tutorialLegacyChecks": 24,
+    "latestWorkshopChecks": 162,
+    "workshopNegativeRegressionCases": 3,
+    "nativeChecks": 2249,
+    "independentNativeProcesses": 7,
+    "nativePassed": true,
+    "productionStorageUnchanged": true,
+    "captures": 0,
+    "osInput": 0,
+    "runtimeSourcesUnchangedFromFinalPlayer": 294,
+    "generatedEditorSourceHashesMatched": 412
+  },
+  "preservedRelatedCodeEvidence": {
+    "status": "Earlier native counterweight result for unchanged relevant runtime code; not rerun in the final DLL",
+    "nativeCounterweightChecks": 85,
+    "nativeCounterweightRouteSamples": 726,
+    "nativeCounterweightSkippedAssertions": 11
+  },
+  "limits": [
+    "The seven standard native phases exclude the optional polish phase. A separate polish run stopped at the Tutorial standing-on-prop notice assertion before reaching Gallery right-wall native validation. The fixture reads the old private message field while the active Glass UI can emit an InteractionWarning event. The cause is not conclusively resolved; do not count the native wall check as passed.",
+    "Right-wall implementation, prepared-scene batching flags and Editor geometry were checked. Rendered pixels, subjective handling/readability and unassisted full-game completion are not verified.",
+    "The initial absolute book-size lock was withdrawn. Ordinary perspective may change size while aiming; release adds no further shrink. Six successful placement paths do not guarantee every aim is accepted.",
+    "Editor checks require a non-playing batch Editor; the carry fixture also requires a generated Builds project. They open prepared scenes and use D-drive default report paths, so use a disposable generated validation project."
+  ],
+  "validationArtifactSets": [
+    "BeachSignPolish_20261129/Build1",
+    "BeachSignPolish_20261129/NativeRegression",
+    "DetailPolishFollowup_20261128/Build5",
+    "DetailPolishFollowup_20261128/NativeHoistFinal",
+    "WholeDayFinalAudit_20261129"
+  ],
+  "validatedInputs": [
+    {
+      "path": "projects/all-stages/Assets/Parallax/Beach/Editor/BeachCoastalWorkshop.cs",
+      "bytes": 5961,
+      "sha256": "F519D0D9FAD9A1A09AAA150B8B56C4D285AF6003884400BAF66A5934E01CD5AF"
+    },
+    {
+      "path": "projects/all-stages/Assets/Parallax/Beach/Editor/BeachDetailPolishChecks.cs",
+      "bytes": 12055,
+      "sha256": "93B942084B57F3718BBD7FE79C424C33DD39F74E57473189FC3146A4AAF305A3"
+    },
+    {
+      "path": "projects/all-stages/Assets/Parallax/Beach/Editor/BeachDetailPolishChecks.cs.meta",
+      "bytes": 60,
+      "sha256": "C6FC0F1D1C63BE84981990BEE27DF55EDDC5EF124ABADB8FA7796AFAF573B141"
+    },
+    {
+      "path": "projects/all-stages/Assets/Parallax/Beach/Editor/BeachPulleyAffordanceChecks.cs",
+      "bytes": 10171,
+      "sha256": "FB6296FAA7D66E91D50804DC7D0F8ED19C03B97A48FC705265FDBF97B0A79F55"
+    },
+    {
+      "path": "projects/all-stages/Assets/Parallax/Beach/Editor/BeachPulleyAffordanceChecks.cs.meta",
+      "bytes": 60,
+      "sha256": "79BC37B439CCC38F6B6C81F90BC103EFE39204DA789F70125DFB081A30BD75C0"
+    },
+    {
+      "path": "projects/all-stages/Assets/Parallax/Beach/Editor/BeachWoodAssets.cs",
+      "bytes": 1655,
+      "sha256": "D777910A8C67658F089CB4BBE98B11C2CF6A3527CD3EBCD276373298A83FB7D0"
+    },
+    {
+      "path": "projects/all-stages/Assets/Parallax/Beach/Editor/BeachWorkshopFollowupChecks.cs",
+      "bytes": 22960,
+      "sha256": "C0D6DF5AC22BB187689D5D2046658638FAFB87F559329991490AF154A3981C98"
+    },
+    {
+      "path": "projects/all-stages/Assets/Parallax/Beach/Editor/BeachWorkshopFollowupChecks.cs.meta",
+      "bytes": 62,
+      "sha256": "5D012EA00B76259E6F0F8F61DCD5985AC1562F03891EB108FF6194E8B1F6688A"
+    },
+    {
+      "path": "projects/all-stages/Assets/Parallax/Beach/Scripts/BeachCounterweightFinale.cs",
+      "bytes": 28684,
+      "sha256": "477554FE2B516C6AF1F95136FA39E6BEC6CDE136B39D0C9366A8FFC1FA3C6DBD"
+    },
+    {
+      "path": "projects/all-stages/Assets/Parallax/Beach/Scripts/BeachCounterweightFinaleBuilder.cs",
+      "bytes": 27875,
+      "sha256": "E5CDC84D942000E62EA3CB88CDF092CB3128714B665317BB174EC7785AA1AB42"
+    },
+    {
+      "path": "projects/all-stages/Assets/Parallax/Beach/Scripts/BeachCounterweightValidation.cs",
+      "bytes": 73844,
+      "sha256": "C9700C2C0E206125E11B20854F7129DBC95DB938ED6A2DCB6FF83F0DCE550C22"
+    },
+    {
+      "path": "projects/all-stages/Assets/Parallax/Beach/Scripts/BeachLabel.cs",
+      "bytes": 1892,
+      "sha256": "D90DB19BCBA645D095CA8DB25C7B830B5F8050855B7437BEDFBE3FAFB17705E1"
+    },
+    {
+      "path": "projects/all-stages/Assets/Parallax/Beach/Scripts/BeachShadowHarborBuilder.cs",
+      "bytes": 19320,
+      "sha256": "B2DF5535D53667330AB3F9E75366C37C86719FBF6C98533462D118B44FB9781E"
+    },
+    {
+      "path": "projects/all-stages/Assets/Parallax/Beach/Scripts/BeachWoodSign.cs",
+      "bytes": 4492,
+      "sha256": "9CB0E13E8F8FBE531E8772FC6ED045050F69770B4D8A558EED1083B3B4A07C48"
+    },
+    {
+      "path": "projects/all-stages/Assets/Parallax/Beach/Scripts/BeachWoodSign.cs.meta",
+      "bytes": 60,
+      "sha256": "98F4ED86AAC17EAD0F527BEAF287C628348D88569848F27B35D5287A1B809485"
+    },
+    {
+      "path": "projects/all-stages/Assets/Parallax/Beach/Scripts/BeachWorld.cs",
+      "bytes": 32387,
+      "sha256": "CF7227AFDBF031F81E5B6D149C310E5D96F2835760AC4FBB7E126D6C731B84F1"
+    },
+    {
+      "path": "projects/all-stages/Assets/Parallax/Gallery/Editor/GalleryCarryPolishChecks.cs",
+      "bytes": 25596,
+      "sha256": "66EB2162C1C7DF85197A71350092030264C76B16693E5D63C33AFF3125A96B7D"
+    },
+    {
+      "path": "projects/all-stages/Assets/Parallax/Gallery/Editor/GalleryCarryPolishChecks.cs.meta",
+      "bytes": 60,
+      "sha256": "9E8793DB7435C3FE7829130CA3F5C445774AAC1955E8CD52309D5BB028225F77"
+    },
+    {
+      "path": "projects/all-stages/Assets/Parallax/Gallery/Editor/GalleryDetailPolishChecks.cs",
+      "bytes": 25855,
+      "sha256": "E194F4E53657B3321A2491DC3F7C595435680140F00A0E0DB3855D5582B3527D"
+    },
+    {
+      "path": "projects/all-stages/Assets/Parallax/Gallery/Editor/GalleryDetailPolishChecks.cs.meta",
+      "bytes": 62,
+      "sha256": "5F10AF4EFA1A271F09492DB8A0412C11CD58613DCEF85D08267DBC5B9A403B5A"
+    },
+    {
+      "path": "projects/all-stages/Assets/Parallax/Gallery/Editor/GalleryScalePlacementFollowupChecks.cs",
+      "bytes": 12743,
+      "sha256": "2637796C841C827F0A535E8208907B67BEA7D0E849F6C8DA595393A54E4C86C0"
+    },
+    {
+      "path": "projects/all-stages/Assets/Parallax/Gallery/Editor/GalleryScalePlacementFollowupChecks.cs.meta",
+      "bytes": 60,
+      "sha256": "1970A5C9F556375B6D3E322B60410DB40AB6847074152CC9645FDBAE0D47B5EE"
+    },
+    {
+      "path": "projects/all-stages/Assets/Parallax/Gallery/Scripts/GalleryBottleBalanceArt.cs",
+      "bytes": 29775,
+      "sha256": "B385425373C2FBE2F2E11D04994AFDA4470F2DB4DE73EAC5DDA17B1621CBA020"
+    },
+    {
+      "path": "projects/all-stages/Assets/Parallax/Gallery/Scripts/GalleryBottleBalanceCourse.cs",
+      "bytes": 25997,
+      "sha256": "31C3BCDC1ED29F1B3FF90E8CE2CEEE5FB77A9380C57A5E38D904B5FBC38C03B3"
+    },
+    {
+      "path": "projects/all-stages/Assets/Parallax/Gallery/Scripts/GalleryBottleBalanceEnvironment.cs",
+      "bytes": 14781,
+      "sha256": "9C999E0A4D830F2545B6BD25BFBBD62A2FE9DA456A9938EC00C0E4A3389297E4"
+    },
+    {
+      "path": "projects/all-stages/Assets/Parallax/Gallery/Scripts/GalleryBottleBalanceVessel.cs",
+      "bytes": 9651,
+      "sha256": "B03388AD2BA05DF8D12FFE86DCC11958E55F4EB4553D1A257F1ED995556F25CE"
+    },
+    {
+      "path": "projects/all-stages/Assets/Parallax/Gallery/Scripts/GalleryConceptArchitecture.cs",
+      "bytes": 24625,
+      "sha256": "CCD63BD2A05BBDA8F680A622FEFB3458BC9FCA5FC87839017B60B83F226C082D"
+    },
+    {
+      "path": "projects/all-stages/Assets/Parallax/Gallery/Scripts/GalleryConceptExit.cs",
+      "bytes": 15127,
+      "sha256": "1A568DDC33F4B081599665E8384B3E4A6B26393F34E1D5A289B5A69C7D8BE1D8"
+    },
+    {
+      "path": "projects/all-stages/Assets/Parallax/Gallery/Scripts/GalleryConceptPerspective.cs",
+      "bytes": 18782,
+      "sha256": "459636CE195ACB8B5964EE62BCDEB7AE29E425AE027F181E0150BEAF3F1EC21A"
+    },
+    {
+      "path": "projects/all-stages/Assets/Parallax/Gallery/Scripts/GalleryDikeExhibit.cs",
+      "bytes": 20711,
+      "sha256": "613FB5574A101BC04E11EBF47C5B600052E9F4A70993E509BD784FE8E84C6201"
+    },
+    {
+      "path": "projects/all-stages/Assets/Parallax/Gallery/Scripts/GalleryFinalRoomAppearanceValidation.cs",
+      "bytes": 12982,
+      "sha256": "057901C889A2C871AEC930A250491AFBE88E12B9B71434881E37D8265F0061B3"
+    },
+    {
+      "path": "projects/all-stages/Assets/Parallax/Gallery/Scripts/GalleryGame.cs",
+      "bytes": 54939,
+      "sha256": "048EF489E70CCCD8538DA46E94B4473560330775A4A3B405697A51793D3A7443"
+    },
+    {
+      "path": "projects/all-stages/Assets/Parallax/Gallery/Scripts/GalleryHeldContact.cs",
+      "bytes": 5880,
+      "sha256": "DD9CA29C5AEA200B821AA34204AC368BACA659977172641B7C4AE66D439AEB7D"
+    },
+    {
+      "path": "projects/all-stages/Assets/Parallax/Gallery/Scripts/GalleryHeldContact.cs.meta",
+      "bytes": 60,
+      "sha256": "C95E29969AE636B441E59CC59AE5FDF6D751493DD6FCAFD96FE34E585FC3F3B5"
+    },
+    {
+      "path": "projects/all-stages/Assets/Parallax/Gallery/Scripts/GalleryMuseumPlaque.cs",
+      "bytes": 3884,
+      "sha256": "26B399EDBF32113A0A3CEB922C4A60AFF03E8D55E26112138BAE02B3FF1E0859"
+    },
+    {
+      "path": "projects/all-stages/Assets/Parallax/Gallery/Scripts/GalleryMuseumPlaque.cs.meta",
+      "bytes": 62,
+      "sha256": "F9E92B23DDABA167D692583888B314D5CFF754AAB6540203783E9633C1942585"
+    },
+    {
+      "path": "projects/all-stages/Assets/Parallax/Shared/Editor/PlayerShellBuild.cs",
+      "bytes": 29315,
+      "sha256": "5A8F34EA97ECE406B706190FC7D342731DDD1981E200A58AF4C378DB5CEDB3D7"
+    },
+    {
+      "path": "projects/all-stages/Assets/Parallax/Shared/Scripts/ObjectInteraction.cs",
+      "bytes": 19581,
+      "sha256": "ED0866B67E8E50A277654CF056DEAD125DBAEBF85F324D96F81464AAAD8EC99B"
+    },
+    {
+      "path": "projects/all-stages/Assets/Parallax/Tutorial/Editor/TutorialNaturalPlacementChecks.cs",
+      "bytes": 20673,
+      "sha256": "F3F656D26A3C6789A1130D76FCC37FE9D9F59F9A9D0A96B9DEFC2BEF9875C4B0"
+    },
+    {
+      "path": "projects/all-stages/Assets/Parallax/Tutorial/Editor/TutorialNaturalPlacementChecks.cs.meta",
+      "bytes": 62,
+      "sha256": "6AA2E746A6E1CD4C5CA38A7934C698DC3D8C2585E4FE95C1327A77AD7996D3CD"
+    },
+    {
+      "path": "projects/all-stages/Assets/Parallax/Tutorial/Editor/TutorialTargetPlacementTests.cs",
+      "bytes": 10032,
+      "sha256": "33F9F79FD9D80F4052B30A382E5DFC4659FE2808F0922F910445167AE5994CAA"
+    },
+    {
+      "path": "projects/all-stages/Assets/Parallax/Tutorial/Editor/TutorialTargetPlacementTests.cs.meta",
+      "bytes": 62,
+      "sha256": "A38419EFD88E19352CB348C698F6397C2B21293037CA4D1B5F7963CC9ACD8091"
+    }
+  ],
+  "editorPublicationRecheck": {
+    "passed": true,
+    "focusedSuites": 7,
+    "checks": [
+      "TutorialVisualPlacement",
+      "GalleryCarryAndReceiver",
+      "RealScalePlacementAndPortrait",
+      "GalleryDetail",
+      "BeachDetail",
+      "WorkshopShadeAndSpace",
+      "PulleyAffordance"
+    ],
+    "initializationFailureRestore": true,
+    "activeAndInactiveRootsPreserved": true,
+    "activeSceneAndSceneCountPreserved": true,
+    "editorOnlySafetyChanges": [
+      {
+        "path": "Assets\\Parallax\\Beach\\Editor\\BeachDetailPolishChecks.cs",
+        "before": "A4B3BCB83BD324CB019AB02310B5C331935158915C46A3123CDA5D406EA2B0B8",
+        "after": "93B942084B57F3718BBD7FE79C424C33DD39F74E57473189FC3146A4AAF305A3"
+      },
+      {
+        "path": "Assets\\Parallax\\Beach\\Editor\\BeachWorkshopFollowupChecks.cs",
+        "before": "96273C51B099C70C1B8E143967065C766FF3BC48EAAFE7016484D7974D9BFE4B",
+        "after": "C0D6DF5AC22BB187689D5D2046658638FAFB87F559329991490AF154A3981C98"
+      },
+      {
+        "path": "Assets\\Parallax\\Gallery\\Editor\\GalleryCarryPolishChecks.cs",
+        "before": "5358E07D20C22D23702A51E71631A224F6783803FBE5C4E6881ADC96EA4738C6",
+        "after": "66EB2162C1C7DF85197A71350092030264C76B16693E5D63C33AFF3125A96B7D"
+      }
+    ],
+    "failureHistory": "First recheck omitted two required fixture options; second recheck passed with isolated save and Gallery installer enabled. No game implementation changed."
+  }
+}

@@ -140,8 +140,8 @@ namespace ShadeLink.Beach
             g.panel=panel.AddComponent<BoxCollider>();g.panel.size=new Vector3(4,4,.3f);g.closedPosition=panel.transform.position;
             foreach(float y in new[]{-1.9f,1.9f})Box("수문 이동 프레임",new Vector3(0,y,0),new Vector3(4,.18f,.25f),navy,panel.transform,false);
             for(int i=0;i<9;i++)Box("열리는 수문 문살",new Vector3(-1.8f+i*.45f,0,0),new Vector3(.055f,3.8f,.16f),foam,panel.transform,false);
-            Box("도착 게이트 표지",new Vector3(0,4.35f,z),new Vector3(5.7f,.65f,.15f),navy,obj.transform,false,false);
-            Label("그늘 배 선착장 → 인양 항구",new Vector3(0,4.35f,z-.1f),.22f,new Color(.98f,.95f,.83f));
+
+            BeachWoodSign.Build(obj.transform,"항구 게이트 머리글","그늘 배 선착장 → 인양 항구",null,new Vector3(0,4.35f,z-.1f),Quaternion.identity,5.7f,.65f,.22f);
             g.sensors=new Transform[0];g.sensorFaces=new Renderer[0];
             return g;
         }
@@ -222,7 +222,6 @@ namespace ShadeLink.Beach
             Label("목표 · 하늘행 항구  ↗\n그늘을 따라 이동하세요",new Vector3(-8.6f,1.92f,14.41f),.19f,new Color(.98f,.95f,.83f));
             Box("거울 설치 구역 테두리",new Vector3(-1.1f,.012f,13.3f),new Vector3(3.5f,.025f,2.2f),foam,solid:false,shadow:false);
             Box("거울 설치 구역 안쪽",new Vector3(-1.1f,.028f,13.3f),new Vector3(3.3f,.008f,2.0f),sand,solid:false,shadow:false);
-            Label("거울로 햇빛을 보내는 곳",new Vector3(-1.1f,.09f,14.0f),.15f);
         }
         static void GoalLandmark()
         {
@@ -271,8 +270,7 @@ namespace ShadeLink.Beach
             Box("02 · 오른쪽 모래 화단",new Vector3(4,.55f,46.2f),new Vector3(8,1.1f,1.5f),sand);
             ShadeStop("02 · 가든 오른쪽 쉼터",new Vector3(3,0,42.6f),new Vector2(4.4f,4),4.9f);
             ShadeStop("02 · 가든 왼쪽 쉼터",new Vector3(-2.6f,0,46.5f),new Vector2(4.4f,4),4.7f);
-            Label("02  두 섬을 비스듬히 연결하세요",new Vector3(-7.3f,2.2f,31.7f),.18f);
-            Label("그늘을 따라 비치 가든으로  ↗",new Vector3(7.2f,1.65f,41.6f),.17f);
+            BeachWoodSign.Build(root,"두 섬 잇기","02  두 섬 잇기","두 섬을 비스듬히\n연결하세요",new Vector3(-6.1f,1.18f,32.2f),Quaternion.identity,2.25f,.82f,.16f,.105f,1.65f);
 
             // The third waterway is an actual gap: only short launch/arrival
             // piers project from the two banks. There is no continuous side path.
@@ -286,9 +284,9 @@ namespace ShadeLink.Beach
                 Box("도착 계류 말뚝",new Vector3(x,.5f,68.8f),new Vector3(.18f,1,.18f),navy);
                 Box("선착장 완충재",new Vector3(x,.30f,68.4f),new Vector3(.28f,.30f,.32f),coral);
             }
-            Label("제작 보드에서 꺼낸 배를 물가로 가져오세요",new Vector3(-5.7f,1.7f,53.8f),.18f);
-            Label("가림막 그늘에 승선 → E 출항",new Vector3(0,1.3f,54.2f),.18f);
-            Label("돌과 그림자의 항구 · 도착 선착장",new Vector3(0,1.4f,70.5f),.19f);
+            // The former boat-transfer instruction and its board are intentionally absent.
+            BeachWoodSign.Build(root,"출항 안내","E를 눌러 출항",null,new Vector3(-2.38f,1.12f,54.05f),Quaternion.Euler(0,-10,0),1.65f,.48f,.16f,postHeight:1.17f);
+            BeachWoodSign.Build(root,"돌과 그림자의 항구","돌과 그림자의 항구","도착 선착장",new Vector3(-3.0f,1.16f,70.15f),Quaternion.identity,2.65f,.76f,.17f,.12f,1.62f);
 
             // The final workbench supplies its own permanent shade.
             // The former castle approach markers are replaced by the harbor work area.

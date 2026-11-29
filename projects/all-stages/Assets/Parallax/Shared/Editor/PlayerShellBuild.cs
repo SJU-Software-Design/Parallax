@@ -305,8 +305,14 @@ public static class PlayerShellBuild
         Transform group = last.transform.parent;
         while (group != null && group != game.transform && group.name != "Classical arched exterior window") group = group.parent;
         if (group == null || group == game.transform) throw new InvalidOperationException("Final window ownership is ambiguous.");
+        // The insertion moves the final arch and splits its neighbouring wall.
+        // Keep the entire right wall in transform-local meshes, so the wall
+        // aperture cannot remain in a baked batch while its window moves.
+        Transform movingArchitecture = group;
+        for (Transform ancestor = group.parent; ancestor != null && ancestor != game.transform; ancestor = ancestor.parent)
+            if (ancestor.name == "Concept museum right window wall") { movingArchitecture = ancestor; break; }
         int changed = 0;
-        foreach (var node in group.GetComponentsInChildren<Transform>(true))
+        foreach (var node in movingArchitecture.GetComponentsInChildren<Transform>(true))
         {
             var flags = GameObjectUtility.GetStaticEditorFlags(node.gameObject);
             if ((flags & StaticEditorFlags.BatchingStatic) == 0) continue;

@@ -125,16 +125,22 @@ namespace ShadeLink.Beach
             var probe=Material("Harbor shadow probe",new Color(1,.80f,.35f));
             var charge=Material("Harbor shadow completion",new Color(.12f,.78f,.66f));
 
-            // The shared checkpoint roof meets these three shelter shadows over
-            // the operator strip and the board's viewing position. The upright
-            // receiver remains sunlit; no fixed cloth reaches its incoming rays.
-            foreach(float x in new[]{1.5f,5.4f,9.3f})
-                BeachResortParasol.Build("그림자 제작소 작업 쉼터 "+x,host.transform,new Vector3(x,3.3f,47.9f),new Vector2(4.8f,4.0f),0);
+            // Continuous real fabric shade covers the complete operator strip
+            // and the former B-side gap. The 6.2 m peak leaves about 5.4 m at
+            // the cloth edge, so enlarged source pieces have useful headroom.
+            // Author the desired floor-shadow centres, then offset each real
+            // roof toward the sun. The receiver is still north of this shadow.
+            float[] shadeCentres={1.6f,6.0f,10.4f},mastX={-1.2f,4.4f,13.2f};
+            for(int i=0;i<shadeCentres.Length;i++)
+            {
+                Vector3 peak=new Vector3(shadeCentres[i],0,49.0f)+BeachLighting.ToSun*(6.2f/BeachLighting.ToSun.y);
+                BeachResortParasol.Build("그림자 제작소 작업 쉼터 "+i,host.transform,peak,new Vector2(5.6f,5.0f),0,new Vector3(mastX[i],0,47.3f));
+            }
             Box("제작소 작업 산책로",host.transform,new Vector3(5,.04f,49.3f),new Vector3(12,.08f,1.1f),wood,true);
             for(int i=0;i<23;i++)Box("작업 산책로 나뭇결",host.transform,new Vector3(-.75f+i*.5f,.083f,49.3f),new Vector3(.025f,.006f,1.07f),navy);
             var boardCenter=new Vector3(9.5f,2.1f,52.2f);
             Vector3 normal=new Vector3(BeachLighting.ToSun.x,0,BeachLighting.ToSun.z).normalized;
-            Quaternion boardRotation=Quaternion.LookRotation(normal,Vector3.up),letterRotation=Quaternion.LookRotation(-normal,Vector3.up);
+            Quaternion boardRotation=Quaternion.LookRotation(normal,Vector3.up);
             var table=new GameObject("세워진 태양빛 그림자 제작 보드");table.transform.SetParent(host.transform,false);
             table.transform.SetPositionAndRotation(boardCenter,boardRotation);table.transform.localScale=Vector3.one*BoardScale;harbor.target=table.transform;
             Box("그림자 보드 바탕",table.transform,new Vector3(0,0,-.040f),new Vector3(4.8f,3.2f,.08f),cream,true);
@@ -148,9 +154,9 @@ namespace ShadeLink.Beach
                 foot.transform.rotation=boardRotation;
                 foreach(float y in new[]{-1.55f,1.55f})Box("게시판 모서리 고정핀",table.transform,new Vector3(side*2.38f,y,.065f),new Vector3(.065f,.065f,.025f),cream);
             }
-            Box("제작 보드 머리글",table.transform,new Vector3(0,1.99f,-.015f),new Vector3(4.85f,.50f,.12f),wood,true);
-            Label(table.transform,"그림자 배 제작소",table.transform.TransformPoint(new Vector3(0,1.99f,.065f)),.25f,new Color(.98f,.94f,.77f),letterRotation);
-            Label(table.transform,"선체와 차양 그림자를 맞춰 배를 완성하세요",table.transform.TransformPoint(new Vector3(0,1.47f,.045f)),.14f,new Color(.15f,.27f,.27f),letterRotation);
+
+            BeachWoodSign.Build(table.transform,"그림자 배 제작소","그림자 배 제작소","선체와 차양 그림자를 맞춰\n배를 완성하세요",new Vector3(0,2.16f,.06f),Quaternion.Euler(0,180,0),4.85f,.90f,.25f,.13f);
+
             Outline(table.transform,"목표 선체 윤곽",Hull,new Vector2(0,-.68f),outline);
             Outline(table.transform,"목표 차양 윤곽",Canopy,new Vector2(0,.5f),outline);
             Outline(table.transform,"목표 차양 기둥 윤곽",Mast,new Vector2(0,.5f),outline);
@@ -179,7 +185,7 @@ namespace ShadeLink.Beach
             float yaw=boardRotation.eulerAngles.y;
             harbor.pieces=new[]{
                 Piece(host.transform,"03 · 그림자 조각 A · 선체",false,new Vector3(7.4f,0,50.2f),yaw+38,hullHeight,coral,navy),
-                Piece(host.transform,"03 · 그림자 조각 B · 차양",true,new Vector3(11.9f,0,50.2f),yaw-31,canopyHeight,teal,navy)
+                Piece(host.transform,"03 · 그림자 조각 B · 차양",true,new Vector3(10.6f,0,50.2f),yaw-31,canopyHeight,teal,navy)
             };
             Vector3 floorCenter=new Vector3(boardCenter.x,supportHeight,boardCenter.z);
             harbor.solutionPositions=new[]{
@@ -214,8 +220,8 @@ namespace ShadeLink.Beach
             var release=new GameObject("완성된 배가 보드에서 나오는 자리");release.transform.SetParent(table.transform,false);release.transform.localPosition=new Vector3(0,-.68f,.28f);release.transform.rotation=boardRotation*Quaternion.Euler(0,90,0);harbor.boatReleaseAnchor=release.transform;
             var drop=new GameObject("작은 배 실제 낙하 시작점");drop.transform.SetParent(host.transform,false);drop.transform.position=boat.Prop.homePosition+Vector3.up;harbor.dropAnchor=drop.transform;
             harbor.boardBoatScale=new Vector3(.08f,.55f,1.2f);
-            Label(host.transform,"A · 선체",new Vector3(7.4f,.28f,49.95f),.12f,new Color(1,.78f,.43f));
-            Label(host.transform,"B · 차양",new Vector3(11.9f,.28f,49.95f),.12f,new Color(.45f,.95f,.92f));
+            // Source pieces remain; their former A/B timber labels are removed.
+
             return harbor;
         }
     }
