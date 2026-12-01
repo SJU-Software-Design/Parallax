@@ -53,7 +53,17 @@ namespace GlassTrial
             s.title.color = new Color(.40f, 1f, .91f, 1); s.body.color = Color.white;
             s.titleMat = s.title.fontMaterial; s.bodyMat = s.body.fontMaterial; s.group.alpha = 0; return s;
         }
-        public void Present(string title, string body, int hintPage, Rect screenRect, float scale, Texture blurred, Material glass, Material shadow)
+        public float MeasureBodyHeight(string body, float width, float textScale)
+        {
+            if (!enabled || slots[0] == null || slots[0].body == null) return 0;
+            var text = slots[0].body;
+            float previousSize = text.fontSize;
+            text.fontSize = 19 * textScale;
+            float height = text.GetPreferredValues(body, Mathf.Max(1, width), float.PositiveInfinity).y;
+            text.fontSize = previousSize;
+            return height;
+        }
+        public void Present(string title, string body, int hintPage, int pageCount, Rect screenRect, float scale, Texture blurred, Material glass, Material shadow)
         {
             if (!enabled || canvas == null) return;
             shownFrame = Time.frameCount; canvas.enabled = true;
@@ -77,6 +87,7 @@ namespace GlassTrial
             else if ((currentTitle != title || currentBody != body) && !transitioning)
             { int next = 1 - active; slots[next].title.text = title; slots[next].body.text = body; currentTitle = title; currentBody = body; active = next; elapsed = 0; transitioning = true; }
             page = Mathf.Clamp(hintPage - 1, 0, 2);
+            for (int i = 0; i < dots.Length; i++) dots[i].enabled = pageCount > 1 && i < pageCount;
             for (int i = 0; i < 2; i++)
             {
                 var s = slots[i]; s.root.sizeDelta = screenRect.size;

@@ -209,13 +209,13 @@ namespace GlassTrial
             if (instance == null || instance.state.IsActive || string.IsNullOrEmpty(content)) return;
             instance.RenderHintPanel(title, content, right, bottom, width);
         }
-        public static void DrawEclipseHintPanel(string title, string content, int page, float right, float bottom, float width)
+        public static void DrawEclipseHintPanel(string title, string content, int page, float right, float bottom, float width, int pageCount)
         {
             if (instance == null || instance.state.IsActive || string.IsNullOrEmpty(content)) return;
             if (instance.eclipseHintOverlay == null) instance.eclipseHintOverlay = instance.gameObject.AddComponent<EclipseHintOverlay>();
-            instance.RenderHintPanel(title, content, right, bottom, width, page);
+            instance.RenderHintPanel(title, content, right, bottom, width, page, pageCount);
         }
-        void RenderHintPanel(string title, string content, float right, float bottom, float width, int eclipsePage = 0)
+        void RenderHintPanel(string title, string content, float right, float bottom, float width, int eclipsePage = 0, int pageCount = 0)
         {
             hintCaptureFrame = Time.frameCount;
             if (hintText == null)
@@ -226,7 +226,8 @@ namespace GlassTrial
             float textScale = GameShellSettingsRuntime.TextScale;
             hintText.fontSize = Mathf.RoundToInt(19 * textScale); hintTitle.fontSize = Mathf.RoundToInt(17 * textScale);
             float bodyHeight = hintText.CalcHeight(new GUIContent(content), width - 48);
-            float height = Mathf.Max(82, bodyHeight + (eclipsePage > 0 ? 85 : 62));
+            float tmpHeight = eclipsePage > 0 && eclipseHintOverlay != null ? eclipseHintOverlay.MeasureBodyHeight(content, width - 48, textScale) : 0;
+            float height = HintPanelRequiredHeight(bodyHeight, tmpHeight, eclipsePage > 0);
             var rect = new Rect(right - width, bottom - height, width, height);
             var previous = GUI.color; GUI.color = Color.white;
             if (Event.current.type == EventType.Repaint)
@@ -273,7 +274,7 @@ namespace GlassTrial
                     Rect screenRect = HintPanelScreenRect(GUI.matrix, new Vector2(Screen.width, Screen.height),
                         right, bottom, width, height, out scale);
                     if (hintShadow != null) { hintShadow.SetColor("_Color", Color.white); hintShadow.SetVector("_PanelSize", new Vector4(width, height, 0, 0)); }
-                    eclipseHintOverlay.Present(title, content, eclipsePage, screenRect, scale,
+                    eclipseHintOverlay.Present(title, content, eclipsePage, pageCount, screenRect, scale,
                         shortcutCapture != null ? shortcutCapture.blurred : null, hintGlass, hintShadow);
                 }
             }
@@ -283,6 +284,10 @@ namespace GlassTrial
                 GUI.Label(new Rect(rect.x + 24, rect.y + 42, width - 48, bodyHeight + 4), content, hintText);
             }
             GUI.color = previous;
+        }
+        public static float HintPanelRequiredHeight(float legacyBodyHeight, float tmpBodyHeight, bool staged)
+        {
+            return staged ? Mathf.Max(82, legacyBodyHeight + 85, tmpBodyHeight + 76) : Mathf.Max(82, legacyBodyHeight + 62);
         }
         // Align IMGUI navigation with the actual CanvasScaler and animated panel.
         public static Matrix4x4 PanelGuiMatrix(RectTransform target, Canvas owner, float screenHeight)

@@ -350,13 +350,13 @@ namespace ShadeLink.Gallery
             if (hintKey != HintKey)
             {
                 HintKey = hintKey;
-                if (showHints && hintKey != null) NikeHintPage = 1;
-                else if (hintKey == null) NikeHintPage = 0;
+                if (GlassTrial.HintCatalogue.PageCount(hintKey) == 0) { NikeHintPage = 0; showHints = false; }
+                else if (showHints) NikeHintPage = 1;
             }
             if (PlayerControls.Pressed(PlayerControls.Action.Hints) && !GlassTrial.HelpHudController.IsPresented && !GlassTrial.HelpHudController.EclipseHintTransitioning)
             {
-                if (HintKey != null) { NikeHintPage = (NikeHintPage + 1) % 4; showHints = NikeHintPage > 0; }
-                else showHints = !showHints;
+                NikeHintPage = (NikeHintPage + 1) % (GlassTrial.HintCatalogue.PageCount(HintKey) + 1);
+                showHints = NikeHintPage > 0;
             }
             var frame=controls.Read(Time.deltaTime,aimed!=null||bottleBalance?.Reward?.Targeted==true,held!=null||bottleBalance?.Reward?.Carrying==true);
             motor.SmoothKeyboardInput=!controls.UsingGamepad;

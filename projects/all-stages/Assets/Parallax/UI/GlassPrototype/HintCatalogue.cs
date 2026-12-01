@@ -26,6 +26,16 @@ namespace GlassTrial
             EnsureLoaded();
             return id != null && entries.TryGetValue(id, out var pages) && pages.Length > 0 ? pages[Mathf.Clamp(page - 1, 0, pages.Length - 1)] : "";
         }
+        public static int PageCount(string id)
+        {
+            EnsureLoaded();
+            return id != null && entries.TryGetValue(id, out var pages) ? pages.Length : 0;
+        }
+        public static string Title(string id, int page)
+        {
+            int count = PageCount(id);
+            return count > 1 ? "HINT " + page + " / " + count : "HINT";
+        }
         public static string Gallery(GalleryGame game)
         {
             if (!game.conceptLayout || game.exhibitionPreview) return "gallery.classic." + Mathf.Clamp(game.checkpoint, 0, 3);

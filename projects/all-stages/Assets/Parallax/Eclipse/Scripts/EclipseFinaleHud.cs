@@ -102,7 +102,7 @@ namespace ShadeLink.Eclipse
         void Hint()
         {
             string key = game.ExitUnlocked ? "eclipse.exit" : "eclipse.moon";
-            GlassTrial.HelpHudController.DrawEclipseHintPanel("HINT " + game.hint + " / 3", GlassTrial.HintCatalogue.Text(key, game.hint), game.hint, 1884, 1026, 624);
+            GlassTrial.HelpHudController.DrawEclipseHintPanel(GlassTrial.HintCatalogue.Title(key, game.hint), GlassTrial.HintCatalogue.Text(key, game.hint), game.hint, 1884, 1026, 624, GlassTrial.HintCatalogue.PageCount(key));
         }
 
         void StandaloneMenu()

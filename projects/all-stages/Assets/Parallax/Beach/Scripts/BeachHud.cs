@@ -61,8 +61,7 @@ namespace ShadeLink.Beach
                 else if(game.harborFinale!=null&&game.harborFinale.HasAimTarget(game.view))GUI.Label(new Rect(460,475,780,50),game.harborFinale.AimText(game.view),text);
                 else if(!hoverReady&&game.aimed!=null)GUI.Label(new Rect(540,475,630,36),"[왼쪽 클릭] "+game.aimed.title,text);
                 if(game.showHints && game.HintKey != null && game.HintPage > 0)
-                    GlassTrial.HelpHudController.DrawEclipseHintPanel("HINT " + game.HintPage + " / 3", GlassTrial.HintCatalogue.Text(game.HintKey, game.HintPage), game.HintPage, 1570, 855, 520);
-                else if(game.showHints && game.HintKey == null) GlassTrial.HelpHudController.DrawHintPanel("힌트", BeachWorld.Hints[game.checkpoint], 1570, 855, 520);
+                    GlassTrial.HelpHudController.DrawEclipseHintPanel(GlassTrial.HintCatalogue.Title(game.HintKey, game.HintPage), GlassTrial.HintCatalogue.Text(game.HintKey, game.HintPage), game.HintPage, 1570, 855, 520, GlassTrial.HintCatalogue.PageCount(game.HintKey));
                 if(!glassReady&&Time.unscaledTime<game.noticeUntil)GUI.Label(new Rect(hoist?25:300,hoist?811:789,hoist?1550:1090,hoist?30:50),game.notice,small);
             }
             if((!game.active||game.won)&&!global::ParallaxGameShell.OwnsPauseMenus)
