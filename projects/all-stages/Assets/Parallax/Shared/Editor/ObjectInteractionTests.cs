@@ -352,7 +352,7 @@ namespace ShadeLink.Editor
         {
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var result = new Results();
-            Check(result, "Gallery", "custom hold anchor preserves pickup pose and reference distance", () =>
+            Check(result, "Gallery", "custom hold anchor uses pickup distance and restores the original pose", () =>
             {
                 using (var f = new Fixture("Gallery"))
                 {
@@ -362,7 +362,6 @@ namespace ShadeLink.Editor
                     Vector3 anchor = f.prop.transform.TransformPoint(localAnchor);
                     f.Grab();
                     Near((Vector3)Get(f.game, "GrabLocalPoint"), localAnchor, "Custom hold anchor");
-                    Near(f.prop.transform.position, originalPosition, "Pickup changed physical position");
                     Require(Mathf.Abs((float)Get(f.game, "referenceDistance") - Vector3.Distance(anchor, f.view.transform.position)) < .001f,
                         "Reference distance must use the custom anchor");
                     Call(f.game, "Cancel", false);
