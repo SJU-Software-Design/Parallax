@@ -8770,6 +8770,7 @@ MonoBehaviour:
   zone: 0
   minScale: 0.35
   maxScale: 3.4
+  holdLocalPoint: {x: 0, y: 1, z: 0}
   platform: 0
   mountedAtHome: 0
   homePosition: {x: -3.5, y: 0, z: 5}
@@ -12914,6 +12915,7 @@ MonoBehaviour:
   zone: 2
   minScale: 0.35
   maxScale: 3.4
+  holdLocalPoint: {x: 0, y: 1, z: 0}
   platform: 0
   mountedAtHome: 0
   homePosition: {x: 2.3, y: 0, z: 38}
@@ -25171,6 +25173,7 @@ MonoBehaviour:
   zone: 3
   minScale: 0.45
   maxScale: 3.4
+  holdLocalPoint: {x: 0, y: 0.5, z: -1}
   platform: 0
   mountedAtHome: 0
   homePosition: {x: 0, y: 0.006, z: 52.15}
@@ -51061,6 +51064,7 @@ MonoBehaviour:
   zone: 1
   minScale: 0.45
   maxScale: 3.4
+  holdLocalPoint: {x: -0.5, y: 1, z: -0.5}
   platform: 0
   mountedAtHome: 0
   homePosition: {x: 1.5, y: 0, z: 21.65}
@@ -64970,6 +64974,7 @@ MonoBehaviour:
   zone: 2
   minScale: 0.35
   maxScale: 3.4
+  holdLocalPoint: {x: 0, y: 0.5, z: 0}
   platform: 0
   mountedAtHome: 0
   homePosition: {x: -2.5, y: 0, z: 35.7}
@@ -67876,6 +67881,7 @@ MonoBehaviour:
   zone: 2
   minScale: 0.35
   maxScale: 3.4
+  holdLocalPoint: {x: 0, y: 1, z: 0}
   platform: 0
   mountedAtHome: 0
   homePosition: {x: -2.1, y: 0, z: 40}
@@ -83861,6 +83867,7 @@ MonoBehaviour:
   zone: 1
   minScale: 0.45
   maxScale: 3.4
+  holdLocalPoint: {x: 0, y: 0.5, z: 0}
   platform: 0
   mountedAtHome: 0
   homePosition: {x: -6.16, y: 0, z: 18.2}

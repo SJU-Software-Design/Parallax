@@ -90,6 +90,7 @@ namespace ShadeLink.Gallery
             root.transform.localScale = Vector3.one * InitialScale;
             var prop = root.AddComponent<GalleryProp>();
             prop.title = "04 · 성당 · 두 손 사이의 문"; prop.zone = 3; prop.minScale = .45f;
+            prop.holdLocalPoint = new Vector3(0, .5f, -1);
             var ivory = Surface("Cathedral · original scanned ivory", "Paper", new Color(1.05f, 1.03f, .98f));
             ivory.mainTexture = albedo; ivory.SetFloat("_UseSurfaceMaps", 0);
             ivory.SetFloat("_Roughness", .84f); ivory.SetFloat("_ReflectionStrength", .15f);

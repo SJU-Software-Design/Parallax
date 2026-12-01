@@ -19,6 +19,12 @@ namespace ShadeLink
         Action CaptureAuxiliaryState();
     }
 
+    // Optional object-local carry anchor. Props without one keep their root origin.
+    public interface IInteractionHoldAnchor
+    {
+        Vector3 HoldLocalPoint { get; }
+    }
+
     // Maps retain their geometry, collision solver, special puzzles and typed public
     // fields. This adapter supplies only the operations needed by the shared lifecycle.
     public interface IObjectInteractionHost<T> where T : Component, IInteractionProp
@@ -230,11 +236,11 @@ namespace ShadeLink
             };
             pickup.enabled = new bool[pickup.colliders.Length];
             for (int i = 0; i < pickup.colliders.Length; i++) pickup.enabled[i] = pickup.colliders[i].enabled;
-            // Perspective scaling is about the object's centre, not the clicked face.
-            GrabLocalPoint = Vector3.zero;
+            // Keep the physical pickup pose while measuring perspective from the carry anchor.
+            GrabLocalPoint = held is IInteractionHoldAnchor anchor ? anchor.HoldLocalPoint : Vector3.zero;
             ReferenceScale = held.transform.localScale.x;
             ReferenceShapeRatio = pickup.scale / ReferenceScale;
-            Vector3 offset = pickup.position - host.Camera.transform.position;
+            Vector3 offset = held.transform.TransformPoint(GrabLocalPoint) - host.Camera.transform.position;
             ReferenceDistance = Mathf.Max(.01f, offset.magnitude);
             initialDirection = Quaternion.Inverse(host.Camera.transform.rotation) * offset.normalized;
             alignmentTime = 0; OverlapReduction = 1;

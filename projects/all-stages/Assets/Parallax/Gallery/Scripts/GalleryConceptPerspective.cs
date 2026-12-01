@@ -201,6 +201,7 @@ namespace ShadeLink.Gallery
         {
             var root=new GameObject("The portrait from one point").transform;root.SetParent(parent,false);
             var eyes=Prop(root,"03 · 초상의 눈 액자",new Vector3(-2.1f,0,40.0f),.62f);
+            eyes.holdLocalPoint=new Vector3(0,1,0);
             Part(eyes.transform,"Eye easel foot",new Vector3(0,.065f,.08f),new Vector3(3.3f,.13f,.8f),palette.wood);
             for(int side=-1;side<=1;side+=2)
             {
@@ -217,11 +218,13 @@ namespace ShadeLink.Gallery
             }
             eyes.Remember();props.Add(eyes);
             var nose=Prop(root,"03 · 초상의 코 조각",new Vector3(2.3f,0,38.0f),.62f);
+            nose.holdLocalPoint=new Vector3(0,1,0);
             Part(nose.transform,"Nose study plinth foot",new Vector3(0,.075f,.07f),new Vector3(.85f,.15f,.85f),palette.stone);
             Part(nose.transform,"Nose study thin stand",new Vector3(0,.70f,.16f),new Vector3(.085f,1.3f,.085f),palette.bronze);
             var noseCollision=Part(nose.transform,"Nose sculpture physical envelope",new Vector3(0,1.75f,-.04f),new Vector3(.58f,1.12f,.68f),palette.stone);noseCollision.enabled=false;
             MeshObject(nose.transform,"Carved nose in limestone",Nose(),palette.stone,Vector3.zero);nose.Remember();props.Add(nose);
             var lips=Prop(root,"03 · 초상의 입술 소파",new Vector3(-2.5f,0,35.7f),.50f);
+            lips.holdLocalPoint=new Vector3(0,.5f,0);
             var velvet=new Material(Shader.Find("Parallax/MuseumSurface")){name="Concept vermilion velvet",color=new Color(.46f,.024f,.018f)};
             GalleryMuseumMaterials.Apply(velvet,"Paper");if(velvet.HasProperty("_Roughness"))velvet.SetFloat("_Roughness",.93f);palette.assets?.Add(velvet);
             var body=Part(lips.transform,"Upholstered sofa physical body",new Vector3(0,.59f,0),new Vector3(2.65f,.88f,.94f),velvet);body.enabled=false;

@@ -14,6 +14,7 @@ namespace ShadeLink.Gallery
             root.localScale=Vector3.one*.8f;
             var prop=root.gameObject.AddComponent<GalleryProp>();
             prop.title=root.name;prop.zone=0;prop.minScale=.35f;prop.platform=false;
+            prop.holdLocalPoint=new Vector3(0,1,0);
             Material warm=Material("warm patinated bronze plate","Bronze",new Color(.56f,.36f,.15f));
             warm.SetFloat("_Metallic",.88f);warm.SetFloat("_Roughness",.43f);
             Material umber=Material("deep umber bronze fold","Bronze",new Color(.37f,.26f,.13f));
