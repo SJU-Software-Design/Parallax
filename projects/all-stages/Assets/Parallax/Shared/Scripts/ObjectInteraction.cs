@@ -142,8 +142,12 @@ namespace ShadeLink
         Quaternion ClearUprightRotation(Quaternion from, Quaternion to)
         {
             var prop = host.Held;
+            Vector3 originalPosition = prop.transform.position;
+            Quaternion originalRotation = prop.transform.rotation;
+            Vector3 worldAnchor = prop.transform.TransformPoint(GrabLocalPoint);
+            Vector3 scaledAnchor = Quaternion.Inverse(originalRotation) * (worldAnchor - originalPosition);
             Bounds bounds = prop.WorldBounds;
-            float radius = bounds.extents.magnitude + Vector3.Distance(bounds.center, prop.transform.position);
+            float radius = bounds.extents.magnitude + Vector3.Distance(bounds.center, worldAnchor);
             int steps = Mathf.Max(1, Mathf.CeilToInt(radius * Quaternion.Angle(from, to) * Mathf.Deg2Rad / .025f));
             // Keep very large props within the query budget by reducing this
             // frame's angular progress, never by skipping collision samples.
@@ -155,12 +159,12 @@ namespace ShadeLink
                 for (int i = 1; i <= steps; i++)
                 {
                     Quaternion candidate = Quaternion.Slerp(from, to, (float)i / steps);
-                    prop.transform.rotation = candidate;
+                    prop.transform.SetPositionAndRotation(worldAnchor - candidate * scaledAnchor, candidate);
                     if (!HasRotationClearance(prop)) break;
                     accepted = candidate;
                 }
             }
-            finally { prop.transform.rotation = from; }
+            finally { prop.transform.SetPositionAndRotation(originalPosition, originalRotation); }
             return accepted;
         }
 
@@ -335,30 +339,37 @@ namespace ShadeLink
             var prop=host.Held;Vector3 position=prop.transform.position,size=prop.transform.localScale;
             Quaternion rotation=prop.transform.rotation,requested=Rotation;
             float scale=ReferenceScale*Depth/ReferenceDistance;
-            prop.transform.localScale=ScaleAt(scale);
-            prop.transform.SetPositionAndRotation(host.Camera.transform.position+HeldDirection*Depth-
-                requested*(ScaledGrabLocalPoint*scale),requested);
+            Vector3 targetAnchor=host.Camera.transform.position+HeldDirection*Depth;
+            ApplyProjectedPose(prop,targetAnchor,requested,scale);
             OverlapReduction=1;
             Vector3 boundsSize=prop.WorldBounds.size;
             if(Mathf.Max(boundsSize.x,Mathf.Max(boundsSize.y,boundsSize.z))>=.5f && OverlapsPlayer(prop))
             {
                 float lo=Mathf.Min(1,MinimumHeldScale/scale),hi=1;
-                prop.transform.localScale=ScaleAt(scale*lo);
+                ApplyProjectedPose(prop,targetAnchor,requested,scale*lo);
                 if(!OverlapsPlayer(prop))
                 {
                     for(int i=0;i<10;i++)
                     {
-                        float mid=(lo+hi)*.5f;prop.transform.localScale=ScaleAt(scale*mid);
+                        float mid=(lo+hi)*.5f;ApplyProjectedPose(prop,targetAnchor,requested,scale*mid);
                         if(OverlapsPlayer(prop))hi=mid;else lo=mid;
                     }
-                    OverlapReduction=lo;prop.transform.localScale=ScaleAt(scale*lo);
+                    OverlapReduction=lo;ApplyProjectedPose(prop,targetAnchor,requested,scale*lo);
                 }
-                else prop.transform.localScale=ScaleAt(scale);
+                else ApplyProjectedPose(prop,targetAnchor,requested,scale);
             }
             Physics.SyncTransforms();
             if(host.ValidatePreview(out _)){ProjectionApplied=true;prop.RefreshMass();return true;}
             prop.transform.localScale=size;prop.transform.SetPositionAndRotation(position,rotation);Physics.SyncTransforms();
             return false;
+        }
+
+        // Shrinking around a nonzero carry anchor must preserve that anchor's
+        // world position, including every candidate tested against the player.
+        void ApplyProjectedPose(T prop,Vector3 targetAnchor,Quaternion rotation,float scale)
+        {
+            prop.transform.localScale=ScaleAt(scale);
+            prop.transform.SetPositionAndRotation(targetAnchor-rotation*(ScaledGrabLocalPoint*scale),rotation);
         }
 
         bool OverlapsPlayer(T prop)

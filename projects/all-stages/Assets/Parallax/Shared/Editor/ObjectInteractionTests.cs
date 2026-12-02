@@ -102,6 +102,140 @@ namespace ShadeLink.Editor
                 second, second.transform.position, second.transform.rotation, out _, out float distance) && distance > .002f;
         }
 
+        static void CheckAnchoredOverlap(Results result, string stage, bool rotatedNonuniform)
+        {
+            Check(result, stage, rotatedNonuniform
+                ? "player overlap preserves a rotated nonuniform custom hold anchor"
+                : "player overlap preserves the custom hold anchor on the aim", () =>
+            {
+                using (var f = new Fixture(stage, 10))
+                {
+                    Vector3 localAnchor = new Vector3(.2f, .35f, -.1f);
+                    Vector3 originalScale = rotatedNonuniform ? new Vector3(1.2f, 1.4f, .65f) : Vector3.one;
+                    // Stay inside both maps while making the rotated shape actually overlap the player.
+                    f.prop.GetComponent<BoxCollider>().size = new Vector3(20, 8, rotatedNonuniform ? 12 : 8);
+                    f.prop.transform.position += Vector3.forward * 10;
+                    f.prop.transform.localScale = originalScale;
+                    Set(f.prop, "holdLocalPoint", localAnchor);
+                    Set(f.prop, "minScale", .05f);
+                    Call(f.prop, "Remember"); Physics.SyncTransforms(); f.Grab();
+                    object shared = Shared(f);
+                    Call(shared, "Advance", .8f);
+                    Quaternion requested = rotatedNonuniform ? Quaternion.Euler(-18, 37, 11) : Quaternion.identity;
+                    shared.GetType().GetProperty("Rotation").SetValue(shared, requested);
+                    shared.GetType().GetProperty("Depth").SetValue(shared, 1f);
+                    float referenceScale = (float)Get(shared, "ReferenceScale");
+                    float referenceDistance = (float)Get(shared, "ReferenceDistance");
+                    Vector3 expectedAnchor = f.view.transform.position + (Vector3)Get(shared, "HeldDirection");
+                    Vector3 shapeRatio = originalScale / originalScale.x;
+                    var intersectsPlayer = f.game.GetType().GetMethod("IntersectsPlayer", BindingFlags.Instance | BindingFlags.NonPublic);
+                    Require(intersectsPlayer != null, "Host player-overlap validation is unavailable");
+                    for (int repeat = 0; repeat < 2; repeat++)
+                    {
+                        Require((bool)Call(shared, "TryApplyPlacement"), "Anchored overlap correction found no valid pose");
+                        float reduction = (float)Get(shared, "OverlapReduction");
+                        Require(reduction > 0 && reduction < .99f, "Fixture did not exercise player-overlap shrinking");
+                        Near(f.prop.transform.TransformPoint(localAnchor), expectedAnchor, "Overlap shrinking moved the hold anchor off the aim");
+                        Near(f.prop.transform.localScale, shapeRatio * (referenceScale / referenceDistance * reduction),
+                            "Overlap shrinking lost the perspective ratio or authored proportions");
+                        Require(Quaternion.Angle(f.prop.transform.rotation, requested) < .01f, "Overlap shrinking changed the requested rotation");
+                        Require(Mathf.Abs((float)Get(shared, "Depth") - 1) < .00001f &&
+                            Mathf.Abs((float)Get(shared, "ReferenceScale") - referenceScale) < .00001f &&
+                            Mathf.Abs((float)Get(shared, "ReferenceDistance") - referenceDistance) < .00001f,
+                            "Overlap shrinking rewrote the original perspective reference");
+                        Require((bool)Get(shared, "ProjectionApplied"), "Accepted anchored projection was not reported");
+                        foreach (var part in f.prop.GetComponentsInChildren<BoxCollider>())
+                            Require(!(bool)intersectsPlayer.Invoke(f.game, new object[] { part }), "Accepted anchored preview still intersects the player");
+                    }
+                }
+            });
+        }
+
+        static void CheckAnchoredRollback(Results result, string stage)
+        {
+            Check(result, stage, "blocked custom-anchor projection restores the complete previous pose", () =>
+            {
+                using (var f = new Fixture(stage))
+                {
+                    Set(f.prop, "holdLocalPoint", new Vector3(.2f, .35f, -.1f));
+                    f.prop.transform.localScale = new Vector3(1.2f, 1.4f, .65f);
+                    Call(f.prop, "Remember"); Physics.SyncTransforms(); f.Grab();
+                    object shared = Shared(f);
+                    Call(shared, "Advance", .8f);
+                    shared.GetType().GetProperty("Rotation").SetValue(shared, Quaternion.Euler(-18, 37, 11));
+                    shared.GetType().GetProperty("Depth").SetValue(shared, 3f);
+                    Vector3 position = f.prop.transform.position, scale = f.prop.transform.localScale;
+                    Quaternion rotation = f.prop.transform.rotation;
+                    Vector3 target = f.view.transform.position + (Vector3)Get(shared, "HeldDirection") * 3;
+                    var blocker = f.Blocker(target); blocker.transform.localScale = Vector3.one * .05f;
+                    Physics.SyncTransforms();
+                    Require(!(bool)Call(shared, "TryApplyPlacement"), "Projection accepted a blocker inside the custom anchor");
+                    Near(f.prop.transform.position, position, "Failed projection lost the previous position");
+                    Near(f.prop.transform.localScale, scale, "Failed projection lost the previous proportions");
+                    Require(Quaternion.Angle(f.prop.transform.rotation, rotation) < .01f, "Failed projection lost the previous rotation");
+                    Require(!(bool)Get(shared, "ProjectionApplied"), "Rejected projection was reported as applied");
+                }
+            });
+        }
+
+        static void CheckAnchoredUprightClearance(Results result, string stage)
+        {
+            Check(result, stage, "automatic upright probes the custom-anchor sweep and restores the inspected pose", () =>
+            {
+                using (var f = new Fixture(stage))
+                {
+                    Vector3 position = new Vector3(0, 2, 5), localAnchor = new Vector3(0, .5f, 0);
+                    Quaternion original = Quaternion.Euler(0, 0, 60), upright = Quaternion.identity;
+                    f.prop.GetComponent<BoxCollider>().size = new Vector3(.2f, 2, .2f);
+                    f.prop.transform.SetPositionAndRotation(position, original);
+                    Set(f.prop, "holdLocalPoint", localAnchor); Set(f.prop, "maxScale", 1f);
+                    Vector3 worldAnchor = f.prop.transform.TransformPoint(localAnchor);
+                    f.view.transform.LookAt(worldAnchor);
+                    Call(f.prop, "Remember"); Physics.SyncTransforms(); f.Grab();
+                    // Pickup also projects the prop in Gallery. Restore the explicit
+                    // inspection pose, as in the existing rotation-only fixtures.
+                    f.prop.transform.SetPositionAndRotation(position, original);
+                    f.prop.transform.localScale = Vector3.one;
+                    Physics.SyncTransforms();
+                    var blocker = f.Blocker(new Vector3(.307f, .968f, 5));
+                    blocker.transform.localScale = new Vector3(.04f, .04f, .4f);
+                    Physics.SyncTransforms();
+                    object shared = Shared(f);
+                    var clear = shared.GetType().GetMethod("HasRotationClearance", BindingFlags.Instance | BindingFlags.NonPublic);
+                    var sweep = shared.GetType().GetMethod("ClearUprightRotation", BindingFlags.Instance | BindingFlags.NonPublic);
+                    Require(clear != null && sweep != null, "Automatic upright clearance probes are unavailable");
+                    // This obstacle separates the two rotation paths: fixing the root is
+                    // clear throughout, whereas fixing the actual hold anchor crosses it.
+                    for (int step = 0; step <= 12; step++)
+                    {
+                        f.prop.transform.SetPositionAndRotation(position, Quaternion.Slerp(original, upright, step / 12f));
+                        Physics.SyncTransforms();
+                        Require((bool)clear.Invoke(shared, new object[] { f.prop }), "Fixture root-pivot path unexpectedly hits the obstacle");
+                    }
+                    f.prop.transform.SetPositionAndRotation(worldAnchor - upright * localAnchor, upright);
+                    Physics.SyncTransforms();
+                    Require((bool)clear.Invoke(shared, new object[] { f.prop }), "Fixture anchored upright endpoint is blocked");
+                    Quaternion middle = Quaternion.Slerp(original, upright, .5f);
+                    f.prop.transform.SetPositionAndRotation(worldAnchor - middle * localAnchor, middle);
+                    Physics.SyncTransforms();
+                    Require(!(bool)clear.Invoke(shared, new object[] { f.prop }), "Fixture misses the obstacle in the anchored intermediate sweep");
+                    f.prop.transform.SetPositionAndRotation(position, original);
+                    Physics.SyncTransforms();
+                    Require((bool)clear.Invoke(shared, new object[] { f.prop }), "Fixture initial endpoint is blocked");
+                    Quaternion accepted = (Quaternion)sweep.Invoke(shared, new object[] { original, upright });
+                    Near(f.prop.transform.position, position, "Upright probing left a candidate position applied");
+                    Near(f.prop.transform.localScale, Vector3.one, "Upright probing changed the physical scale");
+                    Require(Quaternion.Angle(f.prop.transform.rotation, original) < .01f, "Upright probing left a candidate rotation applied");
+                    Require(Quaternion.Angle(accepted, original) > .5f, "Clear initial upright motion was rejected");
+                    Require(Quaternion.Angle(accepted, upright) > 10, "Automatic upright crossed the intermediate anchored obstacle");
+                    f.prop.transform.SetPositionAndRotation(worldAnchor - accepted * localAnchor, accepted);
+                    Physics.SyncTransforms();
+                    Require((bool)clear.Invoke(shared, new object[] { f.prop }), "Accepted anchored rotation is not collision clear");
+                    Near(f.prop.transform.TransformPoint(localAnchor), worldAnchor, "Accepted upright pose moved the custom anchor");
+                }
+            });
+        }
+
         static void CheckAutoUpright(Results result, string stage)
         {
             Check(result, stage, "pickup eases upright while preserving heading, child geometry and cancel state", () =>
@@ -352,6 +486,12 @@ namespace ShadeLink.Editor
         {
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var result = new Results();
+            foreach (string stage in new[] { "Gallery", "Beach" })
+            {
+                CheckAnchoredOverlap(result, stage, false);
+                CheckAnchoredOverlap(result, stage, true);
+                CheckAnchoredRollback(result, stage);
+            }
             Check(result, "Gallery", "custom hold anchor uses pickup distance and restores the original pose", () =>
             {
                 using (var f = new Fixture("Gallery"))
@@ -454,7 +594,11 @@ namespace ShadeLink.Editor
             if (!Application.isBatchMode) throw new InvalidOperationException("Run these scene fixtures in a separate batch-mode project.");
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var result = new Results();
-            foreach (string stage in new[] { "Gallery", "Beach" }) CheckAutoUpright(result, stage);
+            foreach (string stage in new[] { "Gallery", "Beach" })
+            {
+                CheckAutoUpright(result, stage);
+                CheckAnchoredUprightClearance(result, stage);
+            }
             Check(result,"Starship","successful dense placement reports its physics queries",()=>
             {
                 using(var f=new Fixture("Starship"))
