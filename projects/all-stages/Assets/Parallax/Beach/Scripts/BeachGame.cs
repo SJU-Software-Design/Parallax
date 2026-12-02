@@ -231,9 +231,9 @@ namespace ShadeLink.Beach
             if(Cursor.lockState!=CursorLockMode.Locked && !GlassTrial.HelpHudController.PointerInUse){Pause();return;}
             if(PlayerControls.Pressed(PlayerControls.Action.Reset)){if(Input.GetKey(KeyCode.LeftShift))ResetAll();else ResetZone();return;}
             string hintKey = GlassTrial.HintCatalogue.Beach(this);
-            if (hintKey != HintKey) { HintKey = hintKey; if (showHints && hintKey != null) HintPage = 1; else if (hintKey == null) HintPage = 0; }
+            if (hintKey != HintKey) { HintKey = hintKey; if (GlassTrial.HintCatalogue.PageCount(hintKey) == 0) { HintPage = 0; showHints = false; } else if (showHints) HintPage = 1; }
             if (PlayerControls.Pressed(PlayerControls.Action.Hints) && !GlassTrial.HelpHudController.IsPresented && !GlassTrial.HelpHudController.EclipseHintTransitioning)
-            { if (HintKey != null) { HintPage = (HintPage + 1) % 4; showHints = HintPage > 0; } else showHints = !showHints; }
+            { HintPage = (HintPage + 1) % (GlassTrial.HintCatalogue.PageCount(HintKey) + 1); showHints = HintPage > 0; }
             if(harborFinale!=null&&harborFinale.Manipulating){harborFinale.HandleInput(Time.deltaTime);Tick(Time.deltaTime,Vector2.zero);return;}
             var frame=controls.Read(Time.deltaTime,aimed!=null,held!=null);
             if(checkpoint==2&&held==null&&boat!=null&&PlayerControls.Pressed(PlayerControls.Action.Interact))boat.TryLaunch();

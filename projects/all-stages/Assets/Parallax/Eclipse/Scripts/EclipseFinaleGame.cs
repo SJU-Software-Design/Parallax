@@ -225,7 +225,7 @@ namespace ShadeLink.Eclipse
             { if (paused) Play(); else Pause(); return; }
             if (paused) return;
             if (PlayerControls.Pressed(PlayerControls.Action.Reset)) { ResetGame(); return; }
-            if (PlayerControls.Pressed(PlayerControls.Action.Hints) && GameShellSettingsRuntime.ShowControlHints && !GlassTrial.HelpHudController.IsPresented && !GlassTrial.HelpHudController.EclipseHintTransitioning) hint = (hint + 1) % 4;
+            if (PlayerControls.Pressed(PlayerControls.Action.Hints) && GameShellSettingsRuntime.ShowControlHints && !GlassTrial.HelpHudController.IsPresented && !GlassTrial.HelpHudController.EclipseHintTransitioning) hint = (hint + 1) % (GlassTrial.HintCatalogue.PageCount(ExitUnlocked ? "eclipse.exit" : "eclipse.moon") + 1);
             if (Cursor.lockState != CursorLockMode.Locked && !GlassTrial.HelpHudController.PointerInUse) { Pause(); return; }
             float dt = Time.deltaTime;
             UpdateAim();
