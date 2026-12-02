@@ -181,7 +181,9 @@ namespace ShadeLink
         {
             phase = "shell"; yield return Wait(() => ParallaxGameShell.Instance != null, 20, "Shared shell did not initialize");
             shell = ParallaxGameShell.Instance;
-            Require(ParallaxGameShell.PreviewVersion == "0.39.0-admin-sections", "The independent runner belongs to the requested administrator-sections build", ParallaxGameShell.PreviewVersion);
+            string compiledPreviewVersion = ParallaxGameShell.PreviewVersion;
+            Require(!string.IsNullOrWhiteSpace(compiledPreviewVersion) && Application.version == compiledPreviewVersion,
+                "The player metadata matches the compiled preview version", "compiled=" + compiledPreviewVersion + "; player=" + Application.version);
             Require(Path.GetDirectoryName(GameProgress.SavePath) == isolated && !GameProgress.IsUnisolatedValidation,
                 "Progress and completion use the fresh isolated SaveData directory", GameProgress.SavePath);
             if (requestedPhase == "startup") { yield return StartupSequence(); yield break; }
