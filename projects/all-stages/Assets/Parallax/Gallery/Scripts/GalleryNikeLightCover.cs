@@ -44,6 +44,7 @@ namespace ShadeLink.Gallery
             var cover = root.gameObject.AddComponent<GalleryNikeLightCover>();
             cover.prop = root.gameObject.AddComponent<GalleryProp>();
             cover.prop.title = "대리석 흉상과 받침";
+            cover.prop.holdLocalPoint = new Vector3(0, .5f, 0);
             cover.prop.zone = 1;
             cover.prop.minScale = .45f;
             cover.prop.maxScale = 3.4f;

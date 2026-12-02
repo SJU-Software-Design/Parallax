@@ -352,6 +352,22 @@ namespace ShadeLink.Editor
         {
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var result = new Results();
+            Check(result, "Gallery", "custom hold anchor uses pickup distance and restores the original pose", () =>
+            {
+                using (var f = new Fixture("Gallery"))
+                {
+                    Vector3 localAnchor = new Vector3(0, .35f, 0);
+                    Set(f.prop, "holdLocalPoint", localAnchor);
+                    Vector3 originalPosition = f.prop.transform.position;
+                    Vector3 anchor = f.prop.transform.TransformPoint(localAnchor);
+                    f.Grab();
+                    Near((Vector3)Get(f.game, "GrabLocalPoint"), localAnchor, "Custom hold anchor");
+                    Require(Mathf.Abs((float)Get(f.game, "referenceDistance") - Vector3.Distance(anchor, f.view.transform.position)) < .001f,
+                        "Reference distance must use the custom anchor");
+                    Call(f.game, "Cancel", false);
+                    Near(f.prop.transform.position, originalPosition, "Cancel lost pickup position");
+                }
+            });
             foreach (string stage in new[] { "Gallery", "Library", "Beach", "Starship" })
             {
                 Check(result, stage, "pickup uses centre distance rather than front-face distance", () =>
