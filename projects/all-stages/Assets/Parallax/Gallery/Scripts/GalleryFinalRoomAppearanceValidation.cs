@@ -38,6 +38,28 @@ namespace ShadeLink.Gallery
                     renderer.name + " enabled=" + renderer.enabled + " batched=" + renderer.isPartOfStaticBatch + " bounds=" + renderer.bounds));
             return detail;
         }
+        static bool RightWallMeshesAligned(GalleryGame game,out string detail)
+        {
+            Transform wall=game.transform.Find("Concept museum right window wall");
+            if(wall==null){detail="Right window wall missing";return false;}
+            int checkedMeshes=0;
+            foreach(var renderer in wall.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                if(!renderer.enabled||!renderer.gameObject.activeInHierarchy)continue;
+                var filter=renderer.GetComponent<MeshFilter>();
+                if(filter==null||filter.sharedMesh==null||filter.sharedMesh.vertexCount==0)continue;
+                if(renderer.isPartOfStaticBatch){detail="Runtime-shifted wall remains batched: "+renderer.name;return false;}
+                Bounds local=filter.sharedMesh.bounds;
+                Bounds expected=new Bounds(renderer.transform.TransformPoint(local.center),Vector3.zero);
+                for(int i=0;i<8;i++)expected.Encapsulate(renderer.transform.TransformPoint(local.center+
+                    Vector3.Scale(local.extents,new Vector3((i&1)==0?-1:1,(i&2)==0?-1:1,(i&4)==0?-1:1))));
+                if(Vector3.Distance(expected.center,renderer.bounds.center)>.03f||
+                   Vector3.Distance(expected.size,renderer.bounds.size)>.06f)
+                {detail="Visible wall mesh bounds mismatch: "+renderer.name+" expected="+expected+" actual="+renderer.bounds;return false;}
+                checkedMeshes++;
+            }
+            detail="unbatchedAlignedWallMeshes="+checkedMeshes;return checkedMeshes>0;
+        }
         public static IEnumerator Run(GalleryGame game, Action<bool, string, string> check)
         {
             if (check == null) throw new ArgumentNullException(nameof(check));
@@ -91,10 +113,11 @@ namespace ShadeLink.Gallery
             Vector3 wallOrigin = game.transform.TransformPoint(new Vector3(7.55f, 2.5f, z - 3.5f));
             bool wallHit = Physics.Raycast(wallOrigin, game.transform.right, out var wall, 1.3f, ~(1 << GalleryCathedralPortal.PreviewLayer), QueryTriggerInteraction.Ignore);
             var wallRenderer = wallHit ? HitRenderer(wall) : null; var wallMaterial = wallRenderer == null ? null : wallRenderer.sharedMaterial;
-            check(wallHit && wallMaterial != null && wallMaterial.shader != null && wallMaterial.shader.name == "Parallax/MuseumSurface" &&
+            bool meshesAligned=RightWallMeshesAligned(game,out string wallMeshDetails);
+            check(meshesAligned && wallHit && wallMaterial != null && wallMaterial.shader != null && wallMaterial.shader.name == "Parallax/MuseumSurface" &&
                 wallMaterial.renderQueue < 2500 && wallMaterial.color.a >= .99f && Mathf.Abs(wallMaterial.color.r - wallMaterial.color.b) < .08f,
                 "Final right-wall ray hits the existing warm opaque wall, separate from blue glazing",
-                wallHit ? WallDiagnostic(wall, wallRenderer) + "; material=" + (wallMaterial == null ? "<none>" : wallMaterial.name) : "No right-wall contact");
+                wallMeshDetails+"; "+(wallHit ? WallDiagnostic(wall, wallRenderer) + "; material=" + (wallMaterial == null ? "<none>" : wallMaterial.name) : "No right-wall contact"));
             Vector3 paneOrigin = game.transform.TransformPoint(new Vector3(7.55f, 2.5f, z));
             bool paneHit = Physics.Raycast(paneOrigin, game.transform.right, out var pane, 1.3f, ~(1 << GalleryCathedralPortal.PreviewLayer), QueryTriggerInteraction.Ignore);
             check(paneHit && pane.collider.name == "Window glass physical contact", "Final window keeps its original physical glazing contact",

@@ -312,6 +312,16 @@ namespace ShadeLink
             LastPlacement=result;ProjectionApplied=false;Depth=result.Depth;placementFeasible=result.Feasible;return result;
         }
 
+        // A map-specific contact/receiver solver may retain an off-ray pose.
+        // Confirm its complete volume again; an earlier infeasible ray must not
+        // prevent releasing this independently verified, collision-safe pose.
+        public bool ConfirmConstrainedPlacement()
+        {
+            if(host.Held==null||!host.ValidatePreview(out _))return false;
+            placementFeasible=true;ProjectionApplied=false;OverlapReduction=1;
+            Depth=Vector3.Distance(host.Camera.transform.position,host.Held.transform.TransformPoint(GrabLocalPoint));
+            return true;
+        }
         public bool TryApplyPlacement()
         {
             ProjectionApplied=false;

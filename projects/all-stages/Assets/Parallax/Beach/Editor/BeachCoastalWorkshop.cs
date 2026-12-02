@@ -14,9 +14,9 @@ namespace ShadeLink.Editor
             if(harbor==null||harbor.target.Find("Coastal Workshop frame")!=null)return;
             var samples=harbor.samples.Select(s=>(s.point,s.inside,s.region)).ToArray();
             var colliders=harbor.GetComponentsInChildren<Collider>(true);
-            // Keep the boat pickup under real C fabric without shading the upright canvas.
-            var shelter=harbor.GetComponentsInChildren<Transform>().Single(t=>t.name.StartsWith("Beach resort parasol · 그림자 제작소 작업 쉼터")&&t.position.x>9);
-            shelter.position=new Vector3(9.3f,3.3f,48.3f);
+            // The builder owns the enlarged real work shade and its ground-level
+            // mast positions. Do not lower/move one assembled shelter here:
+            // doing so previously buried its base and reduced B-side headroom.
             var wood=CoastalWood("Coastal Workshop weathered oak",new Color(.87f,.82f,.70f));
             var teal=CoastalWood("Coastal Workshop painted legs",new Color(.13f,.31f,.31f),true);
             var linen=CoastalLinen("Coastal Workshop stretched canvas",new Color(.96f,.91f,.76f));
@@ -42,7 +42,9 @@ namespace ShadeLink.Editor
             CoastalBox(frame,"Coastal Workshop progress recess",new Vector3(0,-2.06f,.115f),new Vector3(4.08f,.11f,.025f),channel,.01f);
             foreach(float x in new[]{-2.33f,2.33f})foreach(float y in new[]{-1.50f,1.50f,1.99f})
                 CoastalCylinder(frame,"Coastal Workshop canvas pin",new Vector3(x,y,.115f),new Vector3(.065f,.03f,.065f),brass,Quaternion.Euler(90,0,0));
-            foreach(var label in harbor.target.GetComponentsInChildren<BeachLabel>(true))
+            // Legacy table labels use table coordinates. Nested timber signs
+            // own their layout, bundled fonts and paint colors.
+            foreach(var label in harbor.target.GetComponentsInChildren<BeachLabel>(true).Where(l=>l.transform.parent==harbor.target))
             {
                 label.style=FontStyle.Bold;
                 label.color=label.caption=="그림자 배 제작소"?new Color(.98f,.93f,.78f):new Color(.12f,.28f,.29f);

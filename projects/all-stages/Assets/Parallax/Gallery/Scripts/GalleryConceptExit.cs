@@ -65,12 +65,13 @@ namespace ShadeLink.Gallery
                 exit.Entered += game.BeginOrcusTransition;
                 game.lighting.Rebuild();
             }
-            Label(collection, "성당 · 두 손 사이의 문\n오귀스트 로댕",
-                new Vector3(0, 5.77f, 55.39f), .115f, new Color(.87f, .82f, .69f));
-            Label(collection, "성당\n두 손 사이에는 다른 방이 있습니다.\n가까이에서 잡고, 먼 바닥을 향해\n조각을 키워 내려놓아 보세요.\n손이 열리면 계단을 올라 들어갑니다.",
-                new Vector3(3.7f, 1.35f, 51.3f), .070f, new Color(.24f, .21f, .17f));
-            Label(collection, "La Cathédrale · Auguste Rodin\n박물관 전시물 3D 스캔: Migg · CC BY 4.0",
-                new Vector3(0, .77f, 55.41f), .058f, new Color(.75f, .73f, .66f));
+            GalleryMuseumPlaque.Create(collection,"Cathedral · bronze doorway title",
+                new Vector3(0,5.77f,55.34f),new Vector2(3.6f,.46f),
+                "성당 · 두 손 사이의 문","오귀스트 로댕",.15f,.09f);
+            // The user removed the complete operating-instruction plaque.
+            GalleryMuseumPlaque.Create(collection,"Cathedral · bronze artwork attribution",
+                new Vector3(0,.77f,55.35f),new Vector2(3.8f,.43f),
+                "La Cathédrale · Auguste Rodin","박물관 전시물 3D 스캔: Migg · CC BY 4.0",.13f,.08f);
             return exit;
         }
 

@@ -117,10 +117,7 @@ namespace ShadeLink.Gallery
             var renderer = canvas.AddComponent<MeshRenderer>(); renderer.sharedMaterial = material;
             renderer.shadowCastingMode = ShadowCastingMode.Off; renderer.receiveShadows = false;
             GalleryConceptArchitecture.PictureFrame(painting, new Vector2(width + .035f, height + .035f), p);
-            GalleryConceptArchitecture.Block(painting, "Artwork catalogue plaque", new Vector3(0, -height / 2 - .38f, .015f),
-                new Vector3(2.1f, .30f, .035f), p.paper, .008f);
-            Label(painting, title, new Vector3(0, -height / 2 - .33f, -.012f), .072f);
-            Label(painting, credit, new Vector3(0, -height / 2 - .44f, -.012f), .040f);
+            GalleryConceptArchitecture.CataloguePlaque(painting,title,credit,string.Empty,p);
 
             float fixtureHeight = height / 2 + .33f;
             GalleryConceptArchitecture.Block(painting, "Picture light · brass hood", new Vector3(0, fixtureHeight, -.24f),

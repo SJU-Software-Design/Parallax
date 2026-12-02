@@ -78,8 +78,7 @@ namespace ShadeLink.Gallery
             ResizePlinth(art.bottleStation,"Dark bronze reveal below plinth",new Vector3(2.25f,.05f,1.75f));
             ResizePlinth(art.bottleStation,"Thin brass edging",new Vector3(2.33f,.025f,1.83f));
             var plaque=art.bottleStation.Find("Bottle exhibition title plaque");if(plaque!=null)plaque.localPosition=new Vector3(0,.205f,-.963f);
-            foreach(var label in art.bottleStation.GetComponentsInChildren<GalleryLabel>())
-                if(label.caption=="병 속의 추")label.transform.localPosition=new Vector3(0,.205f,-.983f);
+
 
             frame.shellFrame = new GameObject("Glass bottle · hollow compound collision shell").transform;
             frame.shellFrame.SetParent(root.transform, false);

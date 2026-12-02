@@ -231,7 +231,7 @@ namespace ShadeLink.Gallery
             var marker=new GameObject("Portrait observation point").transform;marker.SetParent(root,false);marker.localPosition=new Vector3(0,0,30.2f);
             var disc=GameObject.CreatePrimitive(PrimitiveType.Cylinder);disc.name="Inlaid bronze observation disc";disc.transform.SetParent(root,false);disc.transform.localPosition=new Vector3(0,.006f,30.2f);disc.transform.localScale=new Vector3(.95f,.005f,.95f);
             Object.DestroyImmediate(disc.GetComponent<Collider>());disc.GetComponent<Renderer>().sharedMaterial=palette.bronze;
-            Label(root,"시점의 초상",new Vector3(-4.8f,2.35f,30.4f),.13f);Label(root,"눈·코·입을 얼굴처럼 이어 놓고\n보이는 자리에서 잠깐 바라보세요",new Vector3(-4.8f,1.88f,30.4f),.075f);
+            // The portrait puzzle has no large floating title or operating guide.
             var feedback=Part(root,"Completed portrait bronze frieze",new Vector3(0,5.5f,43.73f),new Vector3(6,.065f,.07f),palette.bronze,false);
             var exhibit=root.gameObject.AddComponent<GalleryConceptPerspective>();exhibit.game=game;exhibit.pieces=new[]{eyes,nose,lips};exhibit.viewingPoint=marker;exhibit.feedback=feedback;
             exhibit.solutionPositions=new[]{new Vector3(0,0,40.8f),new Vector3(0,0,38.5f),new Vector3(0,0,37.0f)};

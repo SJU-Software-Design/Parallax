@@ -1,0 +1,586 @@
+{
+  "createdUtc": "2026-11-29T06:53:05.6210095Z",
+  "pullRequest": 56,
+  "comparison": "Before -> After",
+  "pairs": 17,
+  "resolution": "1920x1080",
+  "color": "sRGB",
+  "antiAliasing": 4,
+  "before": {
+    "sourceCommit": "33389e1161bba99f1d55af889b17b1ce044893c4",
+    "sourcePlayerAssemblySHA256": "5302A8A0385D480B36965345A81618D1C370DDEE3CB15EE4D7E9410E6109E516"
+  },
+  "after": {
+    "sourceCommit": "388b655365a76480d731d798cf51f9178db2b156",
+    "sourcePlayerAssemblySHA256": "981E77D191A72CE636887523984A4CC7A2A2BC492C39314B45D8DBC69096CA4C"
+  },
+  "method": [
+    "Actual native stage camera rendering with original serialized scenes, assets, game installers, lighting and built static batching.",
+    "Each version is a separate isolated copy of its original built player. Only ParallaxGameShell.Awake receives a photo-bootstrap call and the helper is registered as a scripting assembly.",
+    "Existing game cameras are moved to equal poses/FOV. Images are direct PNG readbacks with no image editing. HUD/menus are not included.",
+    "Hoist images set equal load pose and 20% or 50% progress through each version original mechanism methods. This is a controlled state comparison, not an unassisted playthrough."
+  ],
+  "targetedGalleryDiagnostic": {
+    "passed": true,
+    "checks": 19,
+    "wallMeshes": 32,
+    "entry": "Original GalleryFinalRoomAppearanceValidation.Run invoked directly in the After capture copy",
+    "scope": "Additional diagnostic-copy evidence. The original optional polish sequence still has its earlier notice-observer failure; the standard 2249 does not include this probe.",
+    "results": [
+      {
+        "passed": true,
+        "label": "Final-room appearance probe owns the real concept museum"
+      },
+      {
+        "passed": true,
+        "label": "Runtime scene installation updates the existing serialized last window"
+      },
+      {
+        "passed": true,
+        "label": "Installer selects the live rear glazing mesh and the complete final-window contact group"
+      },
+      {
+        "passed": true,
+        "label": "Runtime-inserted final glazing is unbatched and its transform, group and renderer bounds agree at the final location"
+      },
+      {
+        "passed": true,
+        "label": "Before state identifies the authored blue reflective window rather than an opaque wall"
+      },
+      {
+        "passed": true,
+        "label": "Original and adjusted window shaders are supported by the active built-in renderer"
+      },
+      {
+        "passed": true,
+        "label": "Only the final window uses a local clone while earlier shared blue glazing stays unchanged"
+      },
+      {
+        "passed": true,
+        "label": "After state has local neutral frosted glazing without the strong blue specular coating"
+      },
+      {
+        "passed": true,
+        "label": "Adjustment preserves the existing transparent blend and depth settings"
+      },
+      {
+        "passed": true,
+        "label": "Window silhouette, glazing contacts and daylight aperture geometry remain unchanged"
+      },
+      {
+        "passed": true,
+        "label": "Full-coverage frosted glazing gives the blue exterior sky zero destination blend contribution"
+      },
+      {
+        "passed": true,
+        "label": "Local frosted window preserves the original skybox, clear flags and ambient illumination"
+      },
+      {
+        "passed": true,
+        "label": "Local frosted finish preserves noncasting glazing and the gameplay sunlight-caster set"
+      },
+      {
+        "passed": true,
+        "label": "Final right-wall ray hits the existing warm opaque wall, separate from blue glazing"
+      },
+      {
+        "passed": true,
+        "label": "Final window keeps its original physical glazing contact"
+      },
+      {
+        "passed": true,
+        "label": "Hands retain their separate live coastal aperture"
+      },
+      {
+        "passed": true,
+        "label": "Coastal preview layer is excluded from the museum view and isolated in its own camera"
+      },
+      {
+        "passed": true,
+        "label": "Coastal texture is confined to the hand aperture and has no window-material overlap"
+      },
+      {
+        "passed": true,
+        "label": "Render-only coast has no colliders and all geometry remains on the excluded preview layer"
+      }
+    ]
+  },
+  "images": [
+    {
+      "id": "01-sword-plaque",
+      "title": "검 삽입 받침 안내",
+      "change": "검을 꽂는 받침의 안내를 청동 명판과 선명한 한글 서체로 정리합니다.",
+      "stage": "Gallery",
+      "state": "initial",
+      "cameraPosition": {
+        "x": 0.0,
+        "y": 1.100000023841858,
+        "z": 35.099998474121094
+      },
+      "lookTarget": {
+        "x": 0.0,
+        "y": 0.550000011920929,
+        "z": 37.349998474121094
+      },
+      "fieldOfView": 42.0,
+      "before": {
+        "path": "before/01-sword-plaque.png",
+        "sha256": "948F53915B03C1F48A0A25AF56E67F93509F2A9C19FEF68555A6691C4B6D1626",
+        "bytes": 1473998
+      },
+      "after": {
+        "path": "after/01-sword-plaque.png",
+        "sha256": "4C56383F4B9FDB76C137B11B4F49DC3C0C094CBA505EC680D97F5ABAF1416E63",
+        "bytes": 1527287
+      }
+    },
+    {
+      "id": "02-bottle-title",
+      "title": "병 속의 법전",
+      "change": "병 전시는 ‘병 속의 법전’ 제목만 남기고 바닥의 조작 설명은 제거합니다.",
+      "stage": "Gallery",
+      "state": "initial",
+      "cameraPosition": {
+        "x": -6.0,
+        "y": 1.5,
+        "z": 39.0
+      },
+      "lookTarget": {
+        "x": -6.0,
+        "y": 0.8500000238418579,
+        "z": 42.0
+      },
+      "fieldOfView": 48.0,
+      "before": {
+        "path": "before/02-bottle-title.png",
+        "sha256": "EF8D3F19006C7F216B4AACEC9957D5EFFDF08CD922D4208CD877B8163FF5465D",
+        "bytes": 1212724
+      },
+      "after": {
+        "path": "after/02-bottle-title.png",
+        "sha256": "7DEA4C6B554B6BC8661B3D95675A0CBA3337C9F92EF027AAE34936BB2D99AAE1",
+        "bytes": 1278830
+      }
+    },
+    {
+      "id": "03-dike-room",
+      "title": "디케 전시실 벽 인용문",
+      "change": "벽에 떠 있던 인용문을 청동 명판과 게임에 맞는 서체로 정리합니다.",
+      "stage": "Gallery",
+      "state": "initial",
+      "cameraPosition": {
+        "x": 0.0,
+        "y": 1.7000000476837158,
+        "z": 37.79999923706055
+      },
+      "lookTarget": {
+        "x": 0.0,
+        "y": 3.200000047683716,
+        "z": 44.5
+      },
+      "fieldOfView": 76.0,
+      "before": {
+        "path": "before/03-dike-room.png",
+        "sha256": "963FDB7B2996691909F4458AC5F8CB2D57DED3305DF49074DEB6B885267CF116",
+        "bytes": 1089919
+      },
+      "after": {
+        "path": "after/03-dike-room.png",
+        "sha256": "F4AE261FCEF9D74CA5A8AE0A7729D6794C14E2D67C2106CC259DDB28E52FA9A8",
+        "bytes": 1123538
+      }
+    },
+    {
+      "id": "04-artwork-first-knot",
+      "title": "저울 전시실 작품 설명판",
+      "change": "‘첫 번째 매듭’의 기본 설명판을 기존 청동 작품 명판으로 통일하고 작품 정보는 유지합니다.",
+      "stage": "Gallery",
+      "state": "initial",
+      "cameraPosition": {
+        "x": -7.0,
+        "y": 1.850000023841858,
+        "z": 34.900001525878906
+      },
+      "lookTarget": {
+        "x": -10.779999732971191,
+        "y": 2.450000047683716,
+        "z": 34.900001525878906
+      },
+      "fieldOfView": 58.0,
+      "before": {
+        "path": "before/04-artwork-first-knot.png",
+        "sha256": "82DD236EBA4A2F0063C838E724BA25525DD2552BFEE32BC2CE07154A40746D0F",
+        "bytes": 1680258
+      },
+      "after": {
+        "path": "after/04-artwork-first-knot.png",
+        "sha256": "E2B5FE4E1E020F2B603492F9F0131A27FD2FCEED0BCA0EE345EFAA8292123108",
+        "bytes": 1716359
+      }
+    },
+    {
+      "id": "05-cathedral-labels",
+      "title": "두 손 사이의 문 안내와 출처",
+      "change": "긴 조작 안내는 삭제하고 전시 제목과 작품·스캔 출처는 명판으로 유지합니다.",
+      "stage": "Gallery",
+      "state": "initial",
+      "cameraPosition": {
+        "x": 0.0,
+        "y": 1.649999976158142,
+        "z": 62.5
+      },
+      "lookTarget": {
+        "x": 0.0,
+        "y": 2.4000000953674316,
+        "z": 71.0
+      },
+      "fieldOfView": 62.0,
+      "before": {
+        "path": "before/05-cathedral-labels.png",
+        "sha256": "614C09EFC3AD8BF6CB0A108A2EA4FE314386936EE48000920D31486656241517",
+        "bytes": 837286
+      },
+      "after": {
+        "path": "after/05-cathedral-labels.png",
+        "sha256": "168BA9EA54CF7200ACCB1CFC2B2096A6050D499ACA7E5C4CD7432B07A3F54213",
+        "bytes": 845490
+      }
+    },
+    {
+      "id": "06-portrait-guide-removal",
+      "title": "눈·코·입 구간 공중 글씨 삭제",
+      "change": "‘시점의 초상’ 제목과 조작 설명을 삭제하고 퍼즐 조각과 관람 지점은 유지합니다.",
+      "stage": "Gallery",
+      "state": "initial",
+      "cameraPosition": {
+        "x": -4.800000190734863,
+        "y": 1.899999976158142,
+        "z": 46.79999923706055
+      },
+      "lookTarget": {
+        "x": -4.800000190734863,
+        "y": 2.0999999046325684,
+        "z": 47.400001525878906
+      },
+      "fieldOfView": 85.0,
+      "before": {
+        "path": "before/06-portrait-guide-removal.png",
+        "sha256": "D4361A3D77008F517F0ECCE07BF21920FA0D422285B2A590380FE4DBAF3D1735",
+        "bytes": 914860
+      },
+      "after": {
+        "path": "after/06-portrait-guide-removal.png",
+        "sha256": "6CE38A8189D03A72DD4A0DAA70D4EE3339144F7D6D435FCC054BB0BDB29199BF",
+        "bytes": 854344
+      }
+    },
+    {
+      "id": "07-window-wall",
+      "title": "마지막 전시실 창과 인접 벽",
+      "change": "전시실 확장 후 창과 인접 벽의 표시 위치가 어긋나던 부분을 보완합니다.",
+      "stage": "Gallery",
+      "state": "initial",
+      "cameraPosition": {
+        "x": 4.800000190734863,
+        "y": 1.649999976158142,
+        "z": 65.19999694824219
+      },
+      "lookTarget": {
+        "x": 8.15999984741211,
+        "y": 3.200000047683716,
+        "z": 67.5
+      },
+      "fieldOfView": 70.0,
+      "before": {
+        "path": "before/07-window-wall.png",
+        "sha256": "ED59930B5A12BEF16FE2071AA3D3919A69F8B638576B135BB65F1CFF37768DB7",
+        "bytes": 832877
+      },
+      "after": {
+        "path": "after/07-window-wall.png",
+        "sha256": "559977E3A8DEDD7C7CCA595482891582BC2EC8FB5E110274F95ED2F53F046298",
+        "bytes": 794063
+      }
+    },
+    {
+      "id": "08-beach-workshop-sign",
+      "title": "그림자 배 제작소 목재 간판",
+      "change": "제작소 제목과 설명을 목재판 안쪽에 정렬하고 밝은 글씨와 게임에 맞는 서체를 적용합니다.",
+      "stage": "Beach",
+      "state": "initial",
+      "cameraPosition": {
+        "x": 12.100000381469727,
+        "y": 3.5999999046325684,
+        "z": 47.599998474121094
+      },
+      "lookTarget": {
+        "x": 9.5,
+        "y": 3.1500000953674316,
+        "z": 52.20000076293945
+      },
+      "fieldOfView": 50.0,
+      "before": {
+        "path": "before/08-beach-workshop-sign.png",
+        "sha256": "DD9DBF42433BC7572D12E3370D999ECE2553C35BD8B78A28D7E384E10BCA039D",
+        "bytes": 1170338
+      },
+      "after": {
+        "path": "after/08-beach-workshop-sign.png",
+        "sha256": "4F5C1C6425AA0F3460D1F11DC1E921C4221A9485E8A52607D698ACA6813A0DAD",
+        "bytes": 1546260
+      }
+    },
+    {
+      "id": "09-beach-workspace",
+      "title": "제작소 작업 구간과 그늘",
+      "change": "제작소 작업 구간에 높은 차양을 추가해 부품의 크기를 조절할 그늘과 높이 여유를 확보합니다.",
+      "stage": "Beach",
+      "state": "initial",
+      "cameraPosition": {
+        "x": 15.5,
+        "y": 5.199999809265137,
+        "z": 42.0
+      },
+      "lookTarget": {
+        "x": 7.599999904632568,
+        "y": 2.5,
+        "z": 49.70000076293945
+      },
+      "fieldOfView": 65.0,
+      "before": {
+        "path": "before/09-beach-workspace.png",
+        "sha256": "620A7D1ADF35211CA5F3EA85A10437F8147CB055B0EEB507A3FA14ABF8FB671C",
+        "bytes": 2046253
+      },
+      "after": {
+        "path": "after/09-beach-workspace.png",
+        "sha256": "3B9868FAF204D4AD8385F124562C26D7FC0B8CC59A0E138F3A423FA68514A0FF",
+        "bytes": 2106956
+      }
+    },
+    {
+      "id": "10-beach-island-sign",
+      "title": "두 섬을 잇는 비치가든 안내",
+      "change": "공중에 떠 있던 구간 안내를 해변 분위기의 목재 안내판으로 정리합니다.",
+      "stage": "Beach",
+      "state": "initial",
+      "cameraPosition": {
+        "x": -7.0,
+        "y": 1.899999976158142,
+        "z": 27.0
+      },
+      "lookTarget": {
+        "x": -5.800000190734863,
+        "y": 1.7000000476837158,
+        "z": 32.599998474121094
+      },
+      "fieldOfView": 65.0,
+      "before": {
+        "path": "before/10-beach-island-sign.png",
+        "sha256": "3DE19E31F68F3E821BF37147271EBBBBF7AD8581513348CE795382F972060E2F",
+        "bytes": 1715699
+      },
+      "after": {
+        "path": "after/10-beach-island-sign.png",
+        "sha256": "45CBDC06CBEB2BC371893D93BF63AC006904C5577964ADA85C360CA16989917F",
+        "bytes": 1729712
+      }
+    },
+    {
+      "id": "11-beach-departure",
+      "title": "승선·출항 안내",
+      "change": "출항 안내를 ‘E를 눌러 출항’으로 줄이고 불필요한 배 이동 설명은 제거합니다.",
+      "stage": "Beach",
+      "state": "initial",
+      "cameraPosition": {
+        "x": -6.800000190734863,
+        "y": 2.4000000953674316,
+        "z": 48.70000076293945
+      },
+      "lookTarget": {
+        "x": -2.799999952316284,
+        "y": 1.399999976158142,
+        "z": 54.20000076293945
+      },
+      "fieldOfView": 62.0,
+      "before": {
+        "path": "before/11-beach-departure.png",
+        "sha256": "13719F1BD9ECD8756AB42B497345B11E9E898432815AC70CF66AA901A5BFBB6A",
+        "bytes": 1822607
+      },
+      "after": {
+        "path": "after/11-beach-departure.png",
+        "sha256": "2C74574311BB16F2C459D9A18120B88255378AC229B1BFCF457A117EFBED5802",
+        "bytes": 1837848
+      }
+    },
+    {
+      "id": "12-beach-hoist-rock-pulley",
+      "title": "돌 인양 장치와 도르래",
+      "change": "작동 중 고정된 바위의 불투명 재질을 유지하고 돌 받침·바퀴·로프의 연결을 분명하게 만듭니다.",
+      "stage": "Beach",
+      "state": "hoist20",
+      "cameraPosition": {
+        "x": 18.0,
+        "y": 6.800000190734863,
+        "z": 77.0
+      },
+      "lookTarget": {
+        "x": 7.199999809265137,
+        "y": 5.0,
+        "z": 91.5
+      },
+      "fieldOfView": 60.0,
+      "before": {
+        "path": "before/12-beach-hoist-rock-pulley.png",
+        "sha256": "9497B74E23EC1457748839F40723B22A5D21CBAA64434AEFFCDD2E8784AE8975",
+        "bytes": 1953714
+      },
+      "after": {
+        "path": "after/12-beach-hoist-rock-pulley.png",
+        "sha256": "7F648B1E0748E5AFB3C307E723F71B49B91D6FF925FEADA36A8BE5807F6E695A",
+        "bytes": 1961694
+      }
+    },
+    {
+      "id": "13-beach-hoist-canopy",
+      "title": "상승 천막과 바닥 간격",
+      "change": "움직이는 천막의 경로를 고정 바닥과 분리해 상승 중 관통을 줄입니다.",
+      "stage": "Beach",
+      "state": "hoist50",
+      "cameraPosition": {
+        "x": -5.199999809265137,
+        "y": 4.599999904632568,
+        "z": 100.0
+      },
+      "lookTarget": {
+        "x": 0.4000000059604645,
+        "y": 3.049999952316284,
+        "z": 98.5999984741211
+      },
+      "fieldOfView": 55.0,
+      "before": {
+        "path": "before/13-beach-hoist-canopy.png",
+        "sha256": "E4858D230691ACB6B3A2429854EF26F8B9D341A77CB82A1E79CB0613BBD5D347",
+        "bytes": 1744487
+      },
+      "after": {
+        "path": "after/13-beach-hoist-canopy.png",
+        "sha256": "9C18CDD7065797BA52BBE2EF4CCA8A2E653982422769B2D83C4F5745D37DFCBD",
+        "bytes": 1760285
+      }
+    },
+    {
+      "id": "14-beach-mirror-guide-removal",
+      "title": "거울 구간 공중 안내 삭제",
+      "change": "‘거울로 햇빛을 보내는 곳’ 글씨를 삭제하고 거울 퍼즐은 유지합니다.",
+      "stage": "Beach",
+      "state": "initial",
+      "cameraPosition": {
+        "x": -1.0,
+        "y": 1.7000000476837158,
+        "z": 10.5
+      },
+      "lookTarget": {
+        "x": -1.0,
+        "y": 0.6000000238418579,
+        "z": 14.0
+      },
+      "fieldOfView": 65.0,
+      "before": {
+        "path": "before/14-beach-mirror-guide-removal.png",
+        "sha256": "97416CA7FEC90D414F3DC0FCF6D5A2617418D2502B0D2C479DDBDFD9E239E3AA",
+        "bytes": 1839010
+      },
+      "after": {
+        "path": "after/14-beach-mirror-guide-removal.png",
+        "sha256": "D1C35BDE366CBB3FE4A29750B3A6D52AE9C751F68A530CB6B673E0A2CF28A439",
+        "bytes": 1836570
+      }
+    },
+    {
+      "id": "15-beach-garden-guide-removal",
+      "title": "비치가든 공중 화살표 삭제",
+      "change": "‘그늘을 따라 비치 가든으로 ↗’ 공중 글씨를 삭제합니다.",
+      "stage": "Beach",
+      "state": "initial",
+      "cameraPosition": {
+        "x": 7.199999809265137,
+        "y": 1.2000000476837158,
+        "z": 38.0
+      },
+      "lookTarget": {
+        "x": 7.199999809265137,
+        "y": 1.649999976158142,
+        "z": 41.599998474121094
+      },
+      "fieldOfView": 55.0,
+      "before": {
+        "path": "before/15-beach-garden-guide-removal.png",
+        "sha256": "079ECD534FA3B14B5DFACDAD0A8ABDC90B9E718D911286DDFA010FFA2CD36A27",
+        "bytes": 1288541
+      },
+      "after": {
+        "path": "after/15-beach-garden-guide-removal.png",
+        "sha256": "1B7CF8216AE3B85781C7761340EED39DB2B09E350B2B0223DC9B63841ED95E89",
+        "bytes": 1337513
+      }
+    },
+    {
+      "id": "16-cathedral-attribution-close",
+      "title": "성당 작품 출처 명판",
+      "change": "작품·스캔 제공자·CC BY 4.0 출처를 유지하면서 청동 명판으로 정리합니다.",
+      "stage": "Gallery",
+      "state": "initial",
+      "cameraPosition": {
+        "x": 0.5,
+        "y": 1.25,
+        "z": 69.80000305175781
+      },
+      "lookTarget": {
+        "x": 0.0,
+        "y": 0.7699999809265137,
+        "z": 72.33000183105469
+      },
+      "fieldOfView": 60.0,
+      "before": {
+        "path": "before/16-cathedral-attribution-close.png",
+        "sha256": "C0376361A3FFE00042A35AC9303472DA117DA2F9D73C662FF947EABFB227E84A",
+        "bytes": 559349
+      },
+      "after": {
+        "path": "after/16-cathedral-attribution-close.png",
+        "sha256": "5B58F21A158CBC77F0D4C52E67BA4E9D93446A1E9272660A9182CC3F9D2063DF",
+        "bytes": 754921
+      }
+    },
+    {
+      "id": "17-beach-part-label-removal",
+      "title": "A·B 부품 이름 삭제",
+      "change": "A·선체와 B·차양의 이름 표시는 지우고 실제 조작 부품은 유지합니다.",
+      "stage": "Beach",
+      "state": "initial",
+      "cameraPosition": {
+        "x": 9.699999809265137,
+        "y": 1.2999999523162842,
+        "z": 46.5
+      },
+      "lookTarget": {
+        "x": 9.699999809265137,
+        "y": 0.3499999940395355,
+        "z": 50.0
+      },
+      "fieldOfView": 62.0,
+      "before": {
+        "path": "before/17-beach-part-label-removal.png",
+        "sha256": "58199B6F7C67F44CEE15E8F90AA0AAFF2AE62547AE8568C3B1661C31F0197DC7",
+        "bytes": 1391086
+      },
+      "after": {
+        "path": "after/17-beach-part-label-removal.png",
+        "sha256": "663620B4611E4179583127CAD5CE3564361F714A454A699E1FD164BA0D7F471A",
+        "bytes": 1397115
+      }
+    }
+  ]
+}

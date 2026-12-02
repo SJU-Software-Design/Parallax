@@ -112,7 +112,7 @@ namespace ShadeLink.Gallery
             Block(root,"Recessed inscription rule",new Vector3(0,.008f,-.012f),new Vector3(1.10f,.002f,.001f),p.plaqueLetter,.0002f);
             PlaqueLabel(root,title,new Vector3(-.55f,.125f,-.016f),.12f,true);
             PlaqueLabel(root,credit,new Vector3(-.55f,-.075f,-.016f),.066f,false);
-            PlaqueLabel(root,medium,new Vector3(-.55f,-.174f,-.016f),.057f,false);
+            if(!string.IsNullOrEmpty(medium))PlaqueLabel(root,medium,new Vector3(-.55f,-.174f,-.016f),.057f,false);
             return root;
         }
         public static string ArtworkMedium(string key)

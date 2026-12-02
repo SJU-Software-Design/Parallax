@@ -227,17 +227,20 @@ namespace ShadeLink.Gallery
             var fill=Group("Receiver · soft concealed exhibit fill",station,new Vector3(0,1.4f,-.3f)).gameObject.AddComponent<Light>();
             fill.type=LightType.Point;fill.range=3.2f;fill.intensity=.55f;fill.color=new Color(1,.84f,.65f);fill.shadows=LightShadows.None;
             art.swordSocketAnchor=Group("Centre · explicit sword insertion anchor",station,new Vector3(0,top+.068f,0));
-            Cube("Central receiver · brass instruction plate",station,new Vector3(0,.18f,-.41f),new Vector3(.72f,.18f,.025f),art.darkBrass,false);
-            Text("검을 꽂아 봉인 해제",station,new Vector3(0,.18f,-.43f),.09f);
+            GalleryMuseumPlaque.Create(station,"Central receiver · brass instruction plate",
+                new Vector3(0,.22f,-.43f),new Vector2(.72f,.25f),"검을 꽂아\n봉인 해제",titleSize:.09f);
             return true;
         }
         void BuildLabels()
         {
-            Cube("Dike · engraved brass exhibition plaque",art.scaleStation,new Vector3(1,.13f,-.923f),new Vector3(3.7f,.23f,.025f),art.darkBrass,false);
-            Text(Inscription,art.scaleStation,new Vector3(1f,.13f,-.942f),.115f);
-            Text(Inscription,art.root,new Vector3(0,6.08f,GalleryBottleBalanceLayout.EndZ-.70f),.32f);
+            GalleryMuseumPlaque.Create(art.scaleStation,"Dike · engraved brass exhibition plaque",
+                new Vector3(1,.14f,-.955f),new Vector2(3.7f,.24f),null,Inscription,bodySize:.095f);
+            GalleryMuseumPlaque.Create(art.root,"Dike · wall quotation plaque",
+                new Vector3(0,6.08f,GalleryBottleBalanceLayout.EndZ-.70f),new Vector2(9.4f,.86f),
+                null,Inscription,bodySize:.28f);
             Cube("Dike · exhibit name block",art.scaleStation,new Vector3(1,.38f,-.80f),new Vector3(1.6f,.24f,.32f),art.stone,false);
-            Text("디케의 저울",art.scaleStation,new Vector3(1,.38f,-.969f),.14f);
+            GalleryMuseumPlaque.Create(art.scaleStation,"Dike · bronze exhibit title",
+                new Vector3(1,.38f,-.974f),new Vector2(1.56f,.20f),"디케의 저울",titleSize:.14f);
         }
         public void UpdateBalance(float degrees,float progress,bool solved)
         {

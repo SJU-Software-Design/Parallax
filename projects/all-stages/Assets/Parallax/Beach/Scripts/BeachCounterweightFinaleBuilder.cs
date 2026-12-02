@@ -40,7 +40,7 @@ namespace ShadeLink.Beach
                 Pile(root,"선착장 해저 말뚝",new Vector3(x,0,z),DeckY+.12f,SeaBed,.14f);
             CoveredSpan(root,"해안 작업 쉼터",new Vector3(-2,0,73.8f),new Vector3(-2,0,82.9f),14,4.8f,false,false);
             CoveredSpan(root,"경사로 높은 외팔 천막",new Vector3(-.3f,0,82.7f),new Vector3(.1f,DeckY,93.2f),2.8f,4.4f,false,true);
-            CoveredSpan(root,"가까운 선착장 높은 천막",new Vector3(.4f,DeckY,92.8f),new Vector3(.4f,DeckY,98.95f),5.2f,4.4f,false,false);
+            CoveredSpan(root,"가까운 선착장 높은 천막",new Vector3(.4f,DeckY,92.8f),new Vector3(.4f,DeckY,101.25f),5.2f,4.4f,false,false,true);
             CoveredSpan(root,"배 쪽 선착장 높은 천막",new Vector3(.4f,DeckY,120.45f),new Vector3(.4f,DeckY,123.3f),5.2f,4.4f,false,false);
             foreach(float x in new[]{-1.25f,2.05f})
             {
@@ -54,17 +54,20 @@ namespace ShadeLink.Beach
             foreach(float z in new[]{-2.96f,2.96f})Box("추 받침 낮은 테두리",f.cradle,new Vector3(0,.045f,z),new Vector3(7.95f,.09f,.08f),orange,true);
             foreach(float x in new[]{-3.9f,3.9f})foreach(float z in new[]{-2.85f,2.85f})
                 Box("추 받침 모서리 철물",f.cradle,new Vector3(x,-.10f,z),new Vector3(.18f,.35f,.2f),iron,true);
-            Box("추 받침 중앙 철물",f.cradle,new Vector3(0,.01f,0),new Vector3(.65f,.02f,.65f),brass,false);
+            BuildCargoReceiver(f.cradle);
 
             f.bridge=Group("통째로 올라오는 긴 천막 다리",root,BridgeTop);
             f.bridgeFloor=Deck(f.bridge,"승선교 실제 보행 바닥",Vector3.zero,3.6f,21.8f,Vector3.forward).GetComponent<BoxCollider>();
-            foreach(float x in new[]{-1.65f,1.65f})Rail(f.bridge,"인양 다리 난간",new Vector3(x,0,-10.86f),new Vector3(x,0,10.86f));
+            // The 10 cm fastener collars must rise inside the open basin too.
+            // Insetting each rail end 6 cm leaves 5 cm clearance from both fixed
+            // deck faces; the moving walking floor itself still joins flush.
+            foreach(float x in new[]{-1.65f,1.65f})Rail(f.bridge,"인양 다리 난간",new Vector3(x,0,-10.80f),new Vector3(x,0,10.80f));
             foreach(float x in new[]{-1.75f,1.75f})Box("인양 다리 청록 가장자리",f.bridge,new Vector3(x,.015f,0),new Vector3(.10f,.035f,21.75f),paint,false);
-            f.bridgeCanopyRenderers=CoveredSpan(f.bridge,"함께 인양되는 높은 천막",new Vector3(0,0,-10.9f),new Vector3(0,0,10.9f),5.2f,4.2f,true,false);
+            f.bridgeCanopyRenderers=CoveredSpan(f.bridge,"함께 인양되는 높은 천막",new Vector3(0,0,-8.45f),new Vector3(0,0,10.9f),5.2f,4.2f,true,false);
             f.bridgeNearPoint=new Vector3(.4f,DeckY+.025f,98.8f);
             f.bridgeFarPoint=new Vector3(.4f,DeckY+.025f,120.6f);
 
-            var ropeStarts=new List<Transform>();var ropeEnds=new List<Transform>();var guides=new List<Transform>();var lines=new List<LineRenderer>();
+            var ropeStarts=new List<Transform>();var ropeEnds=new List<Transform>();var guides=new List<Transform>();var lines=new List<LineRenderer>();var wheels=new List<Transform>();
             for(int i=0;i<2;i++)
             {
                 float cradleZ=i==0?-2.5f:2.5f,bridgeZ=i==0?-10.1f:10.1f;
@@ -74,21 +77,24 @@ namespace ShadeLink.Beach
                 CylinderBetween("지붕 인양 횡보",f.bridge,new Vector3(-1.55f,4.3f,bridgeZ),end.localPosition,.09f,wood,true);
                 Vector3 fixedA=new Vector3(CradleTop.x+3.75f,10.5f,CradleTop.z+cradleZ);
                 Vector3 fixedB=new Vector3(BridgeTop.x+3.55f,10.5f,BridgeTop.z+bridgeZ);
+                // The vertical runs meet the outside of each sheave, not its axle.
+                Vector3 across=(fixedB-fixedA).normalized;
+                fixedA+=across*f.pulleyRadius;fixedB-=across*f.pulleyRadius;
                 guides.Add(Group("고정 추 도르래 "+i,root,fixedA));guides.Add(Group("고정 다리 도르래 "+i,root,fixedB));
                 Vector3 normal=Vector3.Cross(Vector3.up,(fixedB-fixedA).normalized).normalized;
-                Pulley(root,fixedA,normal);Pulley(root,fixedB,normal);
+                wheels.Add(Pulley(root,fixedA,normal,f.pulleyRadius));wheels.Add(Pulley(root,fixedB,normal,f.pulleyRadius));
                 foreach(var p in new[]{fixedA+Vector3.right*1.4f,fixedB+Vector3.right*1.2f})
                 {
-                    Pile(root,"도르래 해저 고정 말뚝",p,10.9f,SeaBed,.18f);
-                    CylinderBetween("도르래 상부 연결보",root,new Vector3(p.x,10.85f,p.z),p.x>9?fixedA:fixedB,.13f,wood,true);
+                    Pile(root,"도르래 해저 고정 말뚝",p,11.55f,SeaBed,.18f);
+                    CylinderBetween("도르래 상부 연결보",root,new Vector3(p.x,11.4f,p.z),(p.x>9?fixedA:fixedB)+Vector3.up*.78f,.13f,wood,true);
                     Torus("도르래 고정 띠",root,new Vector3(p.x,1,p.z),.20f,.035f,iron,Quaternion.Euler(90,0,0));
                 }
-                CylinderBetween("인양 연결 대들보",root,fixedA+Vector3.up*.4f,fixedB+Vector3.up*.4f,.12f,wood,true);
+                CylinderBetween("인양 연결 대들보",root,fixedA+Vector3.up*.90f,fixedB+Vector3.up*.90f,.12f,wood,true);
                 var line=Group("작동하는 인양 로프 "+i,root,Vector3.zero).gameObject.AddComponent<LineRenderer>();
-                line.sharedMaterial=rope;line.useWorldSpace=true;line.positionCount=4;line.startWidth=line.endWidth=.045f;line.numCapVertices=3;line.numCornerVertices=3;line.generateLightingData=true;
+                line.sharedMaterial=rope;line.useWorldSpace=true;line.positionCount=4;line.startWidth=line.endWidth=.065f;line.numCapVertices=3;line.numCornerVertices=3;line.generateLightingData=true;
                 line.SetPositions(new[]{start.position,fixedA,fixedB,end.position});ropeStarts.Add(start);ropeEnds.Add(end);lines.Add(line);
             }
-            f.ropeStartPoints=ropeStarts.ToArray();f.ropeEndPoints=ropeEnds.ToArray();f.ropeGuides=guides.ToArray();f.ropes=lines.ToArray();
+            f.pulleyWheels=wheels.ToArray();f.ropeStartPoints=ropeStarts.ToArray();f.ropeEndPoints=ropeEnds.ToArray();f.ropeGuides=guides.ToArray();f.ropes=lines.ToArray();
             f.cradleRaisedPosition=f.cradle.position;f.bridgeRaisedPosition=f.bridge.position;
             f.rock=BuildRock(root,new Vector3(-4,.72f,78),1.6f);
             int stoneIndex=0;
@@ -116,7 +122,7 @@ namespace ShadeLink.Beach
             Box(name,parent,new Vector3(at.x,(top+bottom)*.5f,at.z),new Vector3(radius*2,top-bottom,radius*2),wood,true);
             Box(name+" 해저 받침",parent,new Vector3(at.x,bottom+.15f,at.z),new Vector3(radius*3,.3f,radius*3),iron,true);
         }
-        static Renderer[] CoveredSpan(Transform parent,string name,Vector3 a,Vector3 b,float width,float height,bool moving,bool westOnly)
+        static Renderer[] CoveredSpan(Transform parent,string name,Vector3 a,Vector3 b,float width,float height,bool moving,bool westOnly,bool cantileverEnd=false)
         {
             var roofs=new List<Renderer>();int count=Mathf.Max(1,Mathf.CeilToInt(Vector3.Distance(a,b)/4));
             for(int n=0;n<count;n++)
@@ -139,6 +145,10 @@ namespace ShadeLink.Beach
                 {
                     foreach(var anchor in n==count-1?new[]{from,to}:new[]{from})
                     {
+                    // The near landing overhang shades the first 2.45 m of the
+                    // raised bridge. Its last support stays on the fixed dock;
+                    // no pillar is planted in the moving canopy's ascent bay.
+                    if(cantileverEnd&&n==count-1&&Vector3.Distance(anchor,to)<.001f)continue;
                     Vector3 corner=anchor+across*(side*width)+BeachLighting.ToSun*(height/BeachLighting.ToSun.y);
                     if(moving)
                     {
@@ -259,11 +269,54 @@ namespace ShadeLink.Beach
         }
         static void Rivet(Transform parent,Vector3 at,float radius)
         {Sphere("단조 철제 못",parent,at,new Vector3(radius*2,radius*.40f,radius*2),iron,false);}
-        static void Pulley(Transform parent,Vector3 center,Vector3 normal)
+        static void BuildCargoReceiver(Transform tray)
         {
-            var q=Quaternion.LookRotation(normal,Vector3.up);Torus("도르래 바퀴",parent,center,.30f,.065f,brass,q);
-            CylinderBetween("도르래 축",parent,center-normal*.22f,center+normal*.22f,.09f,iron,true);
-            foreach(int n in new[]{0,1,2,3}){float angle=n*Mathf.PI*.5f;Vector3 p=q*new Vector3(Mathf.Cos(angle),Mathf.Sin(angle),0)*.25f;CylinderBetween("도르래 바퀴 살",parent,center,center+p,.035f,iron,false);}
+            // Underside bearers and outer iron straps read as a suspended cargo
+            // tray. Decorative metal stays outside the existing receiving floor.
+            foreach(float z in new[]{-2.35f,2.35f})
+                Box("화물 추 받침 하부 가로보",tray,new Vector3(0,-.34f,z),new Vector3(8.08f,.22f,.25f),darkWood,false);
+            foreach(float x in new[]{-4.015f,4.015f})
+                Box("화물 추 받침 철제 옆띠",tray,new Vector3(x,-.10f,0),new Vector3(.035f,.25f,5.9f),iron,false);
+            foreach(float z in new[]{-3.015f,3.015f})
+                Box("화물 추 받침 철제 앞띠",tray,new Vector3(0,-.10f,z),new Vector3(7.98f,.25f,.035f),iron,false);
+            // A painted stone outline gives a destination without another sign
+            // or a preview rock that could be mistaken for the carried object.
+            Vector3[] contour={new Vector3(-1.35f,.018f,-.65f),new Vector3(-.80f,.018f,-1.05f),new Vector3(.65f,.018f,-1.05f),new Vector3(1.40f,.018f,-.35f),new Vector3(1.10f,.018f,.75f),new Vector3(.25f,.018f,1.10f),new Vector3(-1.05f,.018f,.70f)};
+            var marker=Group("돌을 올리는 자리 · 바위 윤곽 도장",tray,Vector3.zero).gameObject.AddComponent<LineRenderer>();
+            marker.useWorldSpace=false;marker.loop=true;marker.positionCount=contour.Length;
+            marker.alignment=LineAlignment.TransformZ;marker.transform.localRotation=Quaternion.Euler(-90,0,0);
+            for(int i=0;i<contour.Length;i++)contour[i]=new Vector3(contour[i].x,-contour[i].z,contour[i].y);
+            marker.SetPositions(contour);
+            marker.sharedMaterial=orange;marker.startWidth=marker.endWidth=.075f;marker.numCornerVertices=3;
+            marker.shadowCastingMode=ShadowCastingMode.Off;marker.receiveShadows=false;
+            foreach(float z in new[]{-1.8f,1.8f})
+                Box("화물 추 받침 방향 도장",tray,new Vector3(0,.014f,z),new Vector3(1.10f,.008f,.09f),orange,false);
+        }
+        static Transform Pulley(Transform parent,Vector3 center,Vector3 normal,float radius)
+        {
+            var housing=Group("인양 도르래 · 고정 철제 블록",parent,center);
+            housing.localRotation=Quaternion.LookRotation(normal,Vector3.up);
+            var rotor=Group("줄과 함께 회전하는 홈 바퀴",housing,Vector3.zero);
+            // Twin raised flanges leave a dark central groove containing the
+            // rope; the contrasting spokes make rotation legible from shore.
+            Torus("도르래 검은 로프 홈",rotor,Vector3.zero,radius-.13f,.095f,iron,Quaternion.identity);
+            foreach(float z in new[]{-.105f,.105f})
+                Torus("도르래 황동 바퀴 테두리",rotor,new Vector3(0,0,z),radius,.052f,brass,Quaternion.identity);
+            CylinderBetween("도르래 회전 중심",rotor,new Vector3(0,0,-.14f),new Vector3(0,0,.14f),.15f,brass,false);
+            for(int n=0;n<6;n++)
+            {
+                float angle=n*Mathf.PI/3;
+                var tip=new Vector3(Mathf.Cos(angle),Mathf.Sin(angle),0)*(radius-.04f);
+                CylinderBetween("도르래 바퀴 살",rotor,tip*.22f,tip,.043f,n==0?orange:brass,false);
+            }
+            CylinderBetween("도르래 고정 축",housing,new Vector3(0,0,-.40f),new Vector3(0,0,.40f),.09f,iron,false);
+            foreach(float z in new[]{-.32f,.32f})
+            {
+                Box("도르래 축 고정 볼",housing,new Vector3(0,.31f,z),new Vector3(.22f,.80f,.09f),iron,false);
+                Sphere("도르래 축 볼트",housing,new Vector3(0,0,z*1.16f),Vector3.one*.19f,brass,false);
+            }
+            CylinderBetween("도르래 블록 상부 걸이",housing,new Vector3(0,.72f,-.32f),new Vector3(0,.72f,.32f),.10f,iron,false);
+            return rotor;
         }
         static void Torus(string name,Transform parent,Vector3 at,float radius,float tube,Material mat,Quaternion rotation)
         {
@@ -279,10 +332,10 @@ namespace ShadeLink.Beach
         }
         static void Sign(Transform parent,string text,Vector3 at,float size,Color color)
         {
-            var t=Group("항구 안내 · "+text,parent,at);
+            var t=BeachWoodSign.Build(parent,"돌 인양 안내","돌의 무게로\n길을 인양합니다",null,at,Quaternion.identity,2.5f,.72f,.16f,postHeight:1.50f);
             // Text faces the observation deck rather than appearing edge-on from the side.
             t.rotation=Quaternion.LookRotation(t.position-new Vector3(-8,1.575f,81.5f),Vector3.up);
-            var label=t.gameObject.AddComponent<BeachLabel>();label.caption=text;label.size=size;label.color=color;
+
         }
     }
 }

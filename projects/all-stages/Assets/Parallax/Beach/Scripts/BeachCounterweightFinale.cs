@@ -14,6 +14,10 @@ namespace ShadeLink.Beach
         public Renderer[] bridgeCanopyRenderers;
         public Transform[] ropeStartPoints,ropeEndPoints,ropeGuides;
         public LineRenderer[] ropes;
+        public Transform[] pulleyWheels;
+        public float pulleyRadius=.62f;
+        public const int PulleyArcSegments=12;
+        Vector3[] ropePath;
         public Vector3 cradleRaisedPosition,bridgeRaisedPosition,bridgeNearPoint,bridgeFarPoint;
         public float travel=9.2f,liftSeconds=7,minimumLoadMass=280,roofClearance=4.2f,waterSurface=-.04f;
         public Vector3[] routePoints;
@@ -132,7 +136,7 @@ namespace ShadeLink.Beach
             ready=carrying=loadSupported=enoughWeight=loadLatched=initializedPickup=assistPending=movementBlocked=false;
             liftProgress=loadStableTime=recoveryCooldown=0;LastRouteFailure=LastMovementObstacle=null;
             LastRockShadeSamples=0;LastAssistOffset=Vector3.zero;
-            if(rock!=null&&rock.body!=null)rock.Restore();ApplyMechanism(0,false);SetLamps(false);game?.lighting?.Synchronize();
+            if(rock!=null&&rock.body!=null){if(rock.placement!=null)rock.placement.PreviewUntilSettled=true;rock.Restore();}ApplyMechanism(0,false);SetLamps(false);game?.lighting?.Synchronize();
         }
         public void RestoreCompletedForCheckpoint()
         {
@@ -287,6 +291,14 @@ namespace ShadeLink.Beach
             {
                 Vector3 position=cradle.TransformPoint(carrierPosition);Quaternion rotation=cradle.rotation*carrierRotation;
                 rock.transform.SetPositionAndRotation(position,rotation);rock.body.position=position;rock.body.rotation=rotation;
+                // A latched mechanical payload remains the real stone. Moving
+                // with its receiving tray must not turn it into a placement ghost.
+                if(loadLatched&&rock.placement!=null)
+                {
+                    rock.placement.PreviewUntilSettled=false;
+                    rock.placement.Tick(0);
+                    rock.Highlight(false,false);
+                }
             }
             Physics.SyncTransforms();UpdateRopes();UpdateBridgeVisibility(rebuildLighting);
         }
@@ -412,6 +424,10 @@ namespace ShadeLink.Beach
         void UpdateRopes()
         {
             if (ropes == null || ropeStartPoints == null || ropeEndPoints == null) return;
+            float radius=Mathf.Max(.01f,pulleyRadius);
+            float turn=cradle==null?0:-(cradleRaisedPosition.y-cradle.position.y)/radius*Mathf.Rad2Deg;
+            if(pulleyWheels!=null)foreach(var wheel in pulleyWheels)
+                if(wheel!=null)wheel.localRotation=Quaternion.AngleAxis(turn,Vector3.forward);
             int count = Mathf.Min(ropes.Length, Mathf.Min(ropeStartPoints.Length, ropeEndPoints.Length));
             for (int i = 0; i < count; i++)
             {
@@ -420,15 +436,30 @@ namespace ShadeLink.Beach
                 if (ropeGuides != null && ropeGuides.Length > i * 2 + 1 &&
                     ropeGuides[i * 2] != null && ropeGuides[i * 2 + 1] != null)
                 {
-                    ropes[i].positionCount = 4;
-                    ropes[i].SetPositions(new[] { ropeStartPoints[i].position, ropeGuides[i * 2].position,
-                        ropeGuides[i * 2 + 1].position, ropeEndPoints[i].position });
+                    Vector3 a=ropeGuides[i*2].position,b=ropeGuides[i*2+1].position;
+                    Vector3 along=(b-a).normalized;
+                    int length=2+2*(PulleyArcSegments+1);
+                    if(ropePath==null||ropePath.Length!=length)ropePath=new Vector3[length];
+                    int k=0;ropePath[k++]=ropeStartPoints[i].position;
+                    // Quarter-circle contact on each sheave joins vertical
+                    // hanging ends to the horizontal upper rope run tangentially.
+                    for(int n=0;n<=PulleyArcSegments;n++)
+                    {
+                        float angle=Mathf.PI*.5f*n/PulleyArcSegments;
+                        ropePath[k++]=a+radius*(-along*Mathf.Cos(angle)+Vector3.up*Mathf.Sin(angle));
+                    }
+                    for(int n=0;n<=PulleyArcSegments;n++)
+                    {
+                        float angle=Mathf.PI*.5f*n/PulleyArcSegments;
+                        ropePath[k++]=b+radius*(along*Mathf.Sin(angle)+Vector3.up*Mathf.Cos(angle));
+                    }
+                    ropePath[k]=ropeEndPoints[i].position;
+                    ropes[i].positionCount=length;ropes[i].SetPositions(ropePath);
                 }
                 else
                 { ropes[i].positionCount = 2; ropes[i].SetPositions(new[] { ropeStartPoints[i].position, ropeEndPoints[i].position }); }
             }
         }
-
         void SetLamps(bool complete)
         {
             if (lamps == null) return;

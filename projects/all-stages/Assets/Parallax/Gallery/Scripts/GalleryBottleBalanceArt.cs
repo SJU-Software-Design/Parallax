@@ -398,8 +398,8 @@ namespace ShadeLink.Gallery
             view.catchPad = Group("Artwork · independent landing cushion", view.bottleStation, new Vector3(3.25f, .62f, 0));
             Cube("Artwork landing pad stone", view.catchPad, new Vector3(0, -.08f, 0), new Vector3(.82f, .26f, 1.04f), view.stone, true);
             Cube("Soft burgundy landing cushion", view.catchPad, new Vector3(0, .05f, 0), new Vector3(.76f, .10f, .96f), view.velvet, true);
-            Cube("Bottle exhibition title plaque", view.bottleStation, new Vector3(0, .205f, -1.913f), new Vector3(1.72f, .20f, .025f), view.darkBrass);
-            Label(view.bottleStation, "병 속의 법전", new Vector3(0, .205f, -1.933f), .12f, new Color(.96f, .83f, .51f));
+            GalleryMuseumPlaque.Create(view.bottleStation, "Bottle exhibition title plaque",
+                new Vector3(0,.205f,-.963f), new Vector2(1.72f,.20f), "병 속의 법전", titleSize:.14f);
 
             view.scaleStation = Group("Balance · brass exhibition scale", view.root, scaleAt);
             Cube("Balance travertine plinth", view.scaleStation, new Vector3(0, .12f, 0), new Vector3(4.6f, .24f, 1.80f), view.stone, true);

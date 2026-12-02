@@ -102,7 +102,7 @@ namespace ShadeLink.Gallery
             course.InsertionRumble=GalleryDikeInsertionRumble.Install(game,course.Reward);
             course.Sounds=GalleryDikeAudio.Install(course);
             course.Placement = new GalleryBottleBalancePlacement(game, course);
-            course.Label("병을 옮겨 키우고 · 기울여 법전 꺼내기",GalleryDikeGalleryLayout.BottleInstruction,.095f,true);
+            // The exhibit carries its title only; no floating floor instruction.
             var props = new List<GalleryProp>(game.props ?? Array.Empty<GalleryProp>()) { course.Bottle, course.Sculpture };
             game.props = props.ToArray();
             course.ResetCourse();

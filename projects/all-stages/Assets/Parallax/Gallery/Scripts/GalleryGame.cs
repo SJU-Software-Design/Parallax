@@ -388,8 +388,15 @@ namespace ShadeLink.Gallery
         public void UpdateAim() { if(PortraitPerforming){aimed=null;return;}Interaction.UpdateAim();bottleBalance?.Reward?.RefreshAim(view); }
         public void AdvanceHeld(float dt)
         {
-            Interaction.Advance(dt);UpdateHeldPose();bottleBalance?.SyncContents();bottleBalance?.RefreshPlacementPreview();
-            if(bottleBalance!=null&&bottleBalance.Placement.HasPreview){invalid=PlacementBlocked=false;invalidReason=null;}
+            if(float.IsNaN(dt)||float.IsInfinity(dt)||dt<=0)return;
+            float previousContactLimit=contactCarryMotionLimit;
+            contactCarryMotionLimit=Mathf.Min(MaximumContactCarryStep,ContactCarrySpeed*dt);
+            try
+            {
+                Interaction.Advance(dt);UpdateHeldPose();bottleBalance?.SyncContents();bottleBalance?.RefreshPlacementPreview();
+                if(bottleBalance!=null&&bottleBalance.Placement.HasPreview){invalid=PlacementBlocked=false;invalidReason=null;}
+            }
+            finally{contactCarryMotionLimit=previousContactLimit;}
         }
         public void Interact()
         {
@@ -442,9 +449,13 @@ namespace ShadeLink.Gallery
             Vector3 oldAnchor=held.transform.TransformPoint(GrabLocalPoint)-eye;
             start.direction=oldAnchor.normalized;start.depth=oldAnchor.magnitude;
             Quaternion requestedRotation=heldRotation;
+            floorCarryApplied=false;
             ResolvePlacementDepth();
+
             if(!Interaction.PlacementFeasible)
             {
+                if(TryFloorContactCarry(start,requestedRotation,out var carried))
+                {FinishContactCarry(carried);return;}
                 PlacementBlocked=true;invalid=true;invalidReason="현재 크기로 조준한 위치에 놓을 공간이 없습니다.";
                 held.Highlight(true,true);return;
             }
@@ -454,6 +465,11 @@ namespace ShadeLink.Gallery
                 PlacementObstacle=null;
                 held.Highlight(true,invalid);lighting.Synchronize();return;
             }
+            // A failed projection can already imply shrinking away from the
+            // floor. Try the original supported pose before partial retraction
+            // moves it out of contact and leaves it caught at a size constraint.
+            if(TryFloorContactCarry(start,requestedRotation,out var grounded))
+            {FinishContactCarry(grounded);return;}
             HoldPose target=PerspectivePose(eye,Interaction.HeldDirection,holdDistance,requestedRotation);
             HoldPose accepted=start;PlacementBlocked=false;PlacementObstacle=null;
             // Mounted pictures start with a tiny wall/boundary overlap. Detach only a short,
@@ -501,9 +517,12 @@ namespace ShadeLink.Gallery
                 }
                 if(!PlacementBlocked)initialPlacement=false;
             }
+            if(PlacementBlocked&&TryFloorContactCarry(accepted,requestedRotation,out var slid))accepted=slid;
             ApplyPreview(accepted);
             Physics.SyncTransforms();
-            invalid=!ValidPlacement(held,out invalidReason);held.Highlight(true,invalid);lighting.Synchronize();
+            invalid=!ValidPlacement(held,out invalidReason);
+            if(floorCarryApplied&&!invalid){initialPlacement=false;Interaction.ConfirmConstrainedPlacement();}
+            held.Highlight(true,invalid);lighting.Synchronize();
         }
         HoldPose PerspectivePose(Vector3 eye,Vector3 direction,float depth,Quaternion rotation)
         {
@@ -540,6 +559,7 @@ namespace ShadeLink.Gallery
                 {
                     var hit=placementHits[i];
                     if(hit.collider==controller||hit.collider.GetComponentInParent<GalleryProp>()==held)continue;
+                    if(IsSeparatingFloorContact(shape,from,to,hit))continue;
                     PlacementObstacle="sweep: "+hit.collider.name;return false;
                 }
             }

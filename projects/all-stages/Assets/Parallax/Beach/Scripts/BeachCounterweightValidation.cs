@@ -28,7 +28,7 @@ namespace ShadeLink.Beach
         float previousEndingMusicGain = float.NaN, previousPuzzleEnvelope = 1;
         BeachWater[] waters;
         string output, phase = "boot";
-        int frames, initialRespawns, routeSamples, publicPlacementTrials;
+        int frames, initialRespawns, routeSamples, publicPlacementTrials, completedBeachRespawns;
         float maximumScale, maximumRockDrift, maximumFlightStep;
         SimulationMode previousSimulation;
         bool changedSimulation, allowExpectedRespawns;
@@ -90,6 +90,8 @@ namespace ShadeLink.Beach
         void SceneLoaded(Scene scene, LoadSceneMode mode)
         {
             var loaded = FindFirstObjectByType<BeachGame>(); if (loaded != null) loaded.automated = true;
+            var eclipse = FindFirstObjectByType<ShadeLink.Eclipse.EclipseFinaleGame>();
+            if (eclipse != null) eclipse.automated = true;
             Application.runInBackground = true;
         }
         void Log(string message, string stack, LogType type)
@@ -131,12 +133,12 @@ namespace ShadeLink.Beach
             SceneManager.sceneLoaded -= SceneLoaded; Application.logMessageReceived -= Log; Time.timeScale = 1;
             var report = new Report {
                 passed = failure == null && errors.Count == 0 && checks.Count > 0,
-                scope = "Focused native submerged covered-bridge regression. Public fourth-zone demo opens earlier gates. Declared shoreline pickup, checkpoint headroom, near-landing bypass and adversarial real-ship-deck player pose fixtures are setup only. Expected bypass respawns are reported separately and the ordinary-flow baseline resets afterwards. All rock acquisition, perspective growth, release, actual PhysX settling, hoist movement, latch protection, route walking and ship flight thereafter use public game commands. Placement search changes camera aim and uses the real motor; it never assigns stone transform, scale, kinematic state, held state, Ready or puzzle-completion flags. The explicit -counterweight-audio-only flag suppresses all camera rendering, depth reads and PNG capture; its omitted graphics assertions are listed as skipped rather than passed. Without that flag, the original fixed-camera depth and visibility assertions remain enabled. Not a full unassisted three-course playthrough, subjective sound approval or OS key-delivery test.",
+                scope = "Focused native submerged covered-bridge regression. Public fourth-zone demo opens earlier gates. Declared shoreline pickup, checkpoint headroom, near-landing bypass and adversarial real-ship-deck player pose fixtures are setup only. Expected bypass respawns are reported separately and the ordinary-flow baseline resets afterwards. All rock acquisition, perspective growth, release, actual PhysX settling, hoist movement, latch protection, route walking, the complete ship flight and its natural Eclipse handoff thereafter use public game commands. Destination scene readiness and released loading controls are checked; the Eclipse puzzle is not solved here. Legacy same-scene post-END resets are incompatible with the real scene unload and are explicitly listed as skipped. Placement search changes camera aim and uses the real motor; it never assigns stone transform, scale, kinematic state, held state, Ready or puzzle-completion flags. The explicit -counterweight-audio-only flag suppresses all camera rendering, depth reads and PNG capture; its omitted graphics assertions are listed as skipped rather than passed. Without that flag, the original fixed-camera depth and visibility assertions remain enabled. Not a full unassisted three-course playthrough, subjective sound approval or OS key-delivery test.",
                 scene = SceneManager.GetActiveScene().name, unity = Application.unityVersion, failure = failure,
                 checks = checks.ToArray(), details = details.ToArray(), errors = errors.ToArray(), fixtures = fixtures.ToArray(), readability = readability.ToArray(),
                 audioOnly = AudioOnly, captureUsed = captureCount > 0, captureCount = captureCount, skippedChecks = skippedChecks.ToArray(),
                 frames = frames, routeSamples = routeSamples, publicPlacementTrials = publicPlacementTrials,
-                respawns = game == null ? 0 : game.respawns - initialRespawns, adversarialRespawns = adversarialRespawns,
+                respawns = game == null ? completedBeachRespawns : game.respawns - initialRespawns, adversarialRespawns = adversarialRespawns,
                 maximumRockScale = maximumScale, maximumRockCarrierDrift = maximumRockDrift, maximumFlightStep = maximumFlightStep,
                 maximumVisibleDrops = maximumVisibleDrops, observedMusicPhases = observedMusicPhases.ToArray()
             };
@@ -251,7 +253,7 @@ namespace ShadeLink.Beach
             if (!AudioOnly) Capture("03-on-real-ship");
             Require(ship.TryLaunch() && ship.Flying && !game.controller.enabled, "Completed bridge plus actual boarding starts the real ship ending");
             phase = "actual twenty-four-second ending"; bool pausedFlight = false;
-            for (int i = 0; i < 1460 && !game.won; i++)
+            for (int i = 0; i < 1460 && !ship.EclipseTransitionRequested; i++)
             {
                 Vector3 before = ship.transform.position; Step(); maximumFlightStep = Mathf.Max(maximumFlightStep, Vector3.Distance(before, ship.transform.position));
                 if (!pausedFlight && ship.FlightTime > 17)
@@ -269,19 +271,48 @@ namespace ShadeLink.Beach
                     Require(ship.FlightTime == flightTime && ship.transform.position == position, "Ordinary pause freezes the final flight clock and ship");
                     game.Resume(); pausedFlight = true; if (!AudioOnly) Capture("04-sky-departure");
                 }
-                if (i % 20 == 19) yield return null;
+                // Sample terminal flight/audio before the next player frame unloads Beach.
+                if (!ship.EclipseTransitionRequested && i % 20 == 19) yield return null;
             }
-            Require(game.won && !game.active && ship.FlightTime == BeachSkyShip.FlightDuration
-                && ship.EndingFade == 1 && ship.EndingTitleAlpha == 1 && maximumFlightStep < 1, "Actual twenty-four-second flight reaches the paused END screen continuously");
+            Require(pausedFlight && ship.EclipseTransitionRequested && !ship.EclipseTransitionFailed
+                && ship.FlightTime == BeachSkyShip.FlightDuration && ship.EndingFade == 1
+                && ship.EndingTitleAlpha == 1 && maximumFlightStep < 1,
+                "Actual continuous twenty-four-second flight requests the natural Eclipse handoff");
+            completedBeachRespawns = game.respawns - initialRespawns;
+            details.Add("Natural terminal flight: time=" + ship.FlightTime.ToString("F4", CultureInfo.InvariantCulture)
+                + " requested=" + ship.EclipseTransitionRequested + " failed=" + ship.EclipseTransitionFailed
+                + " fade=" + ship.EndingFade + " titleAlpha=" + ship.EndingTitleAlpha
+                + " maximumStep=" + maximumFlightStep.ToString("F6", CultureInfo.InvariantCulture));
             if (AudioOnly) CheckCompletedFlightAudio();
-            phase = "production reset"; game.ResetAll(); initialRespawns = game.respawns; game.Resume(); yield return Frames(2);
-            Require(!game.won && !ship.Flying && game.controller.enabled && !finale.Ready && !finale.LoadLatched && finale.LiftProgress < .001f,
-                "ResetAll restores controller, ship and fully submerged unlatched mechanism");
-            Require(Vector3.Distance(finale.Rock.transform.position, home) < .08f
-                && Vector3.Distance(finale.Rock.transform.localScale, homeScale) < .001f && game.checkpoint == 0,
-                "ResetAll restores the same natural boulder and normal first beach checkpoint");
-            Require(!ship.TryLaunch(), "Reset clears the departure prerequisite");
-            if (AudioOnly) CheckResetAudio();
+
+            // A real integrated ending disposes Beach. Its former paused-END
+            // ResetAll checks cannot run on those destroyed source objects.
+            skippedChecks.AddRange(new[] {
+                "Legacy post-END ResetAll controller/ship/submerged-mechanism assertion omitted: the natural Eclipse handoff unloads Beach",
+                "Legacy post-END ResetAll boulder/home-checkpoint assertion omitted: the natural Eclipse handoff unloads Beach",
+                "Legacy post-END ResetAll departure-prerequisite assertion omitted: the natural Eclipse handoff unloads Beach"
+            });
+            if (AudioOnly) skippedChecks.AddRange(new[] {
+                "Legacy post-END ResetAll puzzle/departure-music assertion omitted: the natural Eclipse handoff unloads Beach",
+                "Legacy post-END ResetAll canopy-drop/continuous-sound assertion omitted: the natural Eclipse handoff unloads Beach"
+            });
+            if (changedSimulation) { Physics.simulationMode = previousSimulation; changedSimulation = false; }
+            phase = "await actual natural Eclipse scene";
+            float arrivalDeadline = Time.realtimeSinceStartup + 90;
+            while (Time.realtimeSinceStartup < arrivalDeadline && (SceneManager.GetActiveScene().name != "Eclipse"
+                || GameProgressRuntime.SceneLoading || !GameProgressRuntime.GameplayActive)) yield return null;
+            var eclipse = FindFirstObjectByType<ShadeLink.Eclipse.EclipseFinaleGame>();
+            Require(SceneManager.GetActiveScene().name == "Eclipse" && eclipse != null && eclipse.ProgressReady,
+                "The actual public rock-to-ship route arrives in a constructed ready Eclipse scene");
+            Require(game == null && ship == null && finale == null,
+                "Natural Eclipse handoff unloads the real source Beach mechanism and ship");
+            Require(!GameProgressRuntime.SceneLoading && !GameProgressRuntime.ShellTransitioning
+                && !GameProgressRuntime.Paused && !eclipse.ProgressPaused && eclipse.InputEnabled
+                && !global::ParallaxGameShell.BlocksGameplay && Time.timeScale == 1,
+                "Natural Eclipse arrival releases loading, pause and gameplay controls");
+            details.Add("Natural arrival: scene=" + SceneManager.GetActiveScene().name
+                + " ready=" + eclipse.ProgressReady + " inputEnabled=" + eclipse.InputEnabled
+                + " sceneLoading=" + GameProgressRuntime.SceneLoading + " ordinaryRespawns=" + completedBeachRespawns);
         }
         IEnumerator BypassTrials()
         {
@@ -571,18 +602,9 @@ namespace ShadeLink.Beach
                 "The real flight clock traverses separate puzzle fade-out, departure fade-in and ending fade-out phases");
             Require(endingAudio.PuzzleMusicEnvelope <= .001f && endingAudio.MusicSource.volume <= .003f
                 && endingAudio.EndingEnvelope <= .01f,
-                "The real twenty-four-second END screen leaves music silent and the final environment faded away");
+                "The real twenty-four-second natural handoff leaves source music silent and the final Beach environment faded away");
             Require(captureCount == 0 && readability.Count == 0 && skippedChecks.Count == 6,
                 "The explicit audio-only regression performs zero camera captures and reports all six omitted graphics assertions");
-        }
-        void CheckResetAudio()
-        {
-            Require(endingAudio.Running && endingAudio.MusicPhase == "Puzzle" && endingAudio.PuzzleMusicEnvelope > .99f
-                && endingAudio.EndingEnvelope > .99f && !endingAudio.MusicSource.isPlaying,
-                "ResetAll restores ordinary BB01 transport and clears the departure music instead of leaving the ending mute");
-            Require(endingAudio.Drips.VisibleDropCount == 0 && endingAudio.Drips.TotalEmitted == 0
-                && !endingAudio.PulleySource.isPlaying && !endingAudio.CanopyDripsSource.isPlaying,
-                "ResetAll removes every wet-canopy drop and stops both continuous mechanism sound sources");
         }
         void PickupFixture()
         {
