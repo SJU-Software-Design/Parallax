@@ -35,6 +35,8 @@ namespace ShadeLink.Gallery
             var pedestal=plinth.gameObject.AddComponent<BoxCollider>();pedestal.size=plinthSize;
             var sculpture=new GameObject("Nike · original scanned geometry");sculpture.transform.SetParent(parent,false);
             sculpture.transform.localPosition=Vector3.up*baseHeight;sculpture.transform.localScale=Vector3.one*displayHeight;
+            // Carry from the torso, using the position calibrated in the editor.
+            prop.holdLocalPoint=new Vector3(-.5f,1f,-.5f);
             sculpture.AddComponent<MeshFilter>().sharedMesh=mesh;
             var renderer=sculpture.AddComponent<MeshRenderer>();renderer.sharedMaterial=material;
             renderer.shadowCastingMode=ShadowCastingMode.On;renderer.receiveShadows=true;

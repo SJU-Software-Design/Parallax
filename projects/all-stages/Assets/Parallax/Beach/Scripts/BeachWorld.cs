@@ -313,6 +313,7 @@ namespace ShadeLink.Beach
             var props=new List<BeachProp>();
             var mirrorRoot=new GameObject("01 · 작은 해변 거울");mirrorRoot.transform.SetParent(root,false);mirrorRoot.transform.position=new Vector3(-3,.04f,7.5f);mirrorRoot.transform.localScale=Vector3.one*.6f;
             var mirrorProp=mirrorRoot.AddComponent<BeachProp>();mirrorProp.title="작은 거울 · 잡아서 확대";mirrorProp.zone=0;mirrorProp.minScale=.3f;mirrorProp.maxScale=3.8f;mirrorProp.upright=true;
+            mirrorProp.holdLocalPoint=new Vector3(0,.8f,0);
             Box("거울 받침",new Vector3(0,.08f,0),new Vector3(1.25f,.16f,.9f),navy,mirrorRoot.transform);Box("거울 기둥",new Vector3(0,.7f,0),new Vector3(.13f,1.3f,.13f),timber,mirrorRoot.transform);
             var head=new GameObject("움직이는 반사면");head.transform.SetParent(mirrorRoot.transform,false);head.transform.localPosition=new Vector3(0,1.4f,0);
             Vector3 desired=new Vector3(3,-2.0f,12).normalized;head.transform.localRotation=Quaternion.LookRotation((desired+BeachLighting.ToSun).normalized);
@@ -321,14 +322,14 @@ namespace ShadeLink.Beach
             var face=GameObject.CreatePrimitive(PrimitiveType.Quad);face.transform.SetParent(head.transform,false);face.transform.localPosition=new Vector3(0,0,.057f);face.transform.localScale=new Vector3(1.4f,1.8f,1);UnityEngine.Object.DestroyImmediate(face.GetComponent<Collider>());face.layer=31;
             var mirrorMat=new Material(Shader.Find("Parallax/GalleryMirror")){name="Beach reflection"};Materials.Add(mirrorMat);mirror.face=face.GetComponent<Renderer>();mirror.face.sharedMaterial=mirrorMat;mirror.face.shadowCastingMode=ShadowCastingMode.Off;
             mirrorRoot.transform.rotation=Quaternion.Euler(0,-18,0);mirrorProp.Remember();props.Add(mirrorProp);
-            props.Add(Prop("umbrella","01 · 파라솔",0,new Vector3(-8,.02f,8.5f),.8f,3.8f));Decoration(Prop("mat","01 · 차광 돗자리",0,new Vector3(-5,.04f,5.5f),1,5));
+            var firstParasol=Prop("umbrella","01 · 파라솔",0,new Vector3(-8,.02f,8.5f),.8f,3.8f);firstParasol.holdLocalPoint=new Vector3(0,.5f,0);props.Add(firstParasol);Decoration(Prop("mat","01 · 차광 돗자리",0,new Vector3(-5,.04f,5.5f),1,5));
             Box("거울 통로 차양",new Vector3(.4f,4.4f,21.6f),new Vector3(6.8f,.12f,4.2f),foam);
             for(int i=0;i<5;i++)Box("산책로 줄무늬 차양",new Vector3(-2.2f+i*1.3f,4.47f,21.6f),new Vector3(.46f,.025f,4.2f),coral,solid:false,shadow:false);
             foreach(float x in new[]{-3.0f,3.8f})Box("산책로 차양 기둥",new Vector3(x,2.15f,23.9f),new Vector3(.14f,4.3f,.14f),timber);
             game.lightGate=Gate(game,23.7f,false);
-            props.Add(Prop("plank","02 · 짧은 판자",1,new Vector3(-3,.04f,29),1,4.2f));props.Add(Prop("umbrella","02 · 햇빛 가리개",1,new Vector3(4,.02f,29),.8f,4.5f));Decoration(Prop("chair","02 · 접이식 의자",1,new Vector3(-6,.02f,29),1.3f,3.8f));Decoration(Prop("ball","02 · 비치볼",1,new Vector3(6,.03f,30),1,4));
+            props.Add(Prop("plank","02 · 짧은 판자",1,new Vector3(-3,.04f,29),1,4.2f));var secondParasol=Prop("umbrella","02 · 햇빛 가리개",1,new Vector3(4,.02f,29),.8f,4.5f);secondParasol.holdLocalPoint=new Vector3(0,.5f,0);props.Add(secondParasol);Decoration(Prop("chair","02 · 접이식 의자",1,new Vector3(-6,.02f,29),1.3f,3.8f));Decoration(Prop("ball","02 · 비치볼",1,new Vector3(6,.03f,30),1,4));
             var arrivalPier=LaterRoute();
-            props.Add(Prop("umbrella","03 · 제작대 파라솔",2,new Vector3(5,.03f,51),.8f,3));
+            var harborParasol=Prop("umbrella","03 · 제작대 파라솔",2,new Vector3(5,.03f,51),.8f,3);harborParasol.holdLocalPoint=new Vector3(0,.5f,0);props.Add(harborParasol);
             game.waterGate=Gate(game,71.8f,true);
             game.boat=BeachBoatBuilder.Build(root,game);game.boat.ArrivalBowZ=67.85f;game.boat.ArrivalPier=arrivalPier;props.Add(game.boat.Prop);
             game.shadowHarbor=BeachShadowHarborBuilder.Build(root,game,game.boat);props.AddRange(game.shadowHarbor.Pieces);

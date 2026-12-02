@@ -3,11 +3,13 @@ using UnityEngine;
 
 namespace ShadeLink.Gallery
 {
-    public sealed class GalleryProp : MonoBehaviour, IInteractionProp
+    public sealed class GalleryProp : MonoBehaviour, IInteractionProp, IInteractionHoldAnchor
     {
         public string title;
         public int zone;
         public float minScale = .45f, maxScale = 3.4f;
+        public Vector3 holdLocalPoint;
+        public Vector3 HoldLocalPoint => holdLocalPoint;
         public bool platform,mountedAtHome;
         public Vector3 homePosition, homeScale;
         public Quaternion homeRotation;

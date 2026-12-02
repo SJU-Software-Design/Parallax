@@ -3,11 +3,13 @@ using UnityEngine;
 
 namespace ShadeLink.Beach
 {
-    public sealed class BeachProp : MonoBehaviour, IInteractionProp
+    public sealed class BeachProp : MonoBehaviour, IInteractionProp, IInteractionHoldAnchor
     {
         public string title;
         public int zone;
         public float minScale = .45f, maxScale = 3.4f;
+        public Vector3 holdLocalPoint;
+        public Vector3 HoldLocalPoint => holdLocalPoint;
         public bool platform, buoyant, isBall, upright, floating;
         public float driftDistance;
         public Vector3 lastDriftPosition;

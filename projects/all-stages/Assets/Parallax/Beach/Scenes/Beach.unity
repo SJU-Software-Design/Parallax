@@ -41377,6 +41377,7 @@ MonoBehaviour:
   zone: 0
   minScale: 0.3
   maxScale: 3.8
+  holdLocalPoint: {x: 0, y: 0.5, z: 0}
   platform: 0
   buoyant: 0
   isBall: 0
@@ -135679,6 +135680,7 @@ MonoBehaviour:
   zone: 0
   minScale: 0.3
   maxScale: 3.8
+  holdLocalPoint: {x: 0, y: 0.8, z: 0}
   platform: 0
   buoyant: 0
   isBall: 0
@@ -245534,6 +245536,7 @@ MonoBehaviour:
   zone: 2
   minScale: 0.3
   maxScale: 3
+  holdLocalPoint: {x: 0, y: 0.5, z: 0}
   platform: 0
   buoyant: 0
   isBall: 0
@@ -271315,6 +271318,7 @@ MonoBehaviour:
   zone: 1
   minScale: 0.3
   maxScale: 4.5
+  holdLocalPoint: {x: 0, y: 0.5, z: 0}
   platform: 0
   buoyant: 0
   isBall: 0

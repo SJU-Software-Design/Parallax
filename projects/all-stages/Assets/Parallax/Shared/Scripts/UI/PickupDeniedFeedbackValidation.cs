@@ -199,8 +199,31 @@ namespace ShadeLink
             GameObject fixtureRoot = null;
             ObjectInteraction<T> interaction = null;
             T lower = null;
+            var tutorialHost = game as TutorialGame;
+            string observedWarning = null;
+            int observedWarningCount = 0, originalWarningSubscribers = 0, originalUiWarningSubscribers = 0;
+            bool warningObserverAttached = false;
+            Action<string> observeWarning = text => { observedWarning = text; observedWarningCount++; };
             try
             {
+                if (tutorialHost != null)
+                {
+                    var warningField = typeof(TutorialGame).GetField("InteractionWarning", Fields);
+                    if (warningField == null) throw new MissingFieldException(typeof(TutorialGame).Name, "InteractionWarning");
+                    var originalWarning = warningField.GetValue(tutorialHost) as Action<string>;
+                    // Adding the first listener would change Tell's event/legacy
+                    // branch. Observe only an already subscribed event channel.
+                    if (originalWarning != null)
+                    {
+                        var subscribers = originalWarning.GetInvocationList();
+                        originalWarningSubscribers = subscribers.Length;
+                        foreach (var subscriber in subscribers)
+                            if (subscriber.Target is GlassTrial.TutorialGlassNotice notice && notice.isActiveAndEnabled)
+                                originalUiWarningSubscribers++;
+                        tutorialHost.InteractionWarning += observeWarning;
+                        warningObserverAttached = true;
+                    }
+                }
                 // Disable unrelated special puzzle adapters, not the real shared
                 // pickup lifecycle, so the fixture cannot trigger a puzzle event.
                 foreach (string name in new[] { "mirror", "aimedMirror", "bottleBalance", "portraitGate", "shadowHarbor", "harborFinale", "counterweightFinale", "castleRoute" }) Set(game, name, null);
@@ -224,11 +247,20 @@ namespace ShadeLink
                     out var support, .3f, host.InteractionMask, QueryTriggerInteraction.Ignore) && support.collider.GetComponentInParent<T>() == lower;
                 check(supported, label + " player-standing fixture reaches the production support ray", "support=" + supported);
                 var lowerBefore = new BodyState(lower);
+                // Clear both observation channels for this click. The live glass
+                // tutorial dispatches an event without updating its legacy field.
+                observedWarning = null; observedWarningCount = 0;
+                Set(game, tutorialHost != null ? "message" : "notice", null, true);
                 interaction.Interact();
                 var feedback = controller.GetComponent<PickupDeniedFeedback>();
                 var source = feedback == null ? null : feedback.Source;
-                check(host.Held == null && Notice(game) == StandingNotice && Count(controller) == before + 1,
-                    label + " standing on a prop refuses pickup with its original notice and one cue", AudioDetail(feedback, noSound));
+                bool standingNoticeObserved = observedWarningCount == 0 ? Notice(game) == StandingNotice :
+                    observedWarningCount == 1 && observedWarning == StandingNotice;
+                check(host.Held == null && standingNoticeObserved && Count(controller) == before + 1,
+                    label + " standing on a prop refuses pickup with its original notice and one cue",
+                    "notice=" + Notice(game) + " event=" + observedWarning + " eventCount=" + observedWarningCount +
+                    " originalWarningSubscribers=" + originalWarningSubscribers + " originalUiWarningSubscribers=" + originalUiWarningSubscribers +
+                    " " + AudioDetail(feedback, noSound));
                 var selected = Resources.Load<AudioClip>("Preview/UI/Denied");
                 check(source != null && selected != null && source.clip == selected && selected.samples > 0 &&
                     Mathf.Abs(source.volume - .20f) < .00001f && source.spatialBlend == 0 && !source.loop && !source.playOnAwake &&
@@ -246,10 +278,17 @@ namespace ShadeLink
                 check(stacked, label + " stacked fixture reaches the production upper-prop support ray", "stacked=" + stacked);
                 lowerBefore = new BodyState(lower); var upperBefore = new BodyState(upper);
                 before = Count(controller); var reusedSource = source;
+                observedWarning = null; observedWarningCount = 0;
+                Set(game, tutorialHost != null ? "message" : "notice", null, true);
                 interaction.Interact();
                 feedback = controller.GetComponent<PickupDeniedFeedback>(); source = feedback == null ? null : feedback.Source;
-                check(host.Held == null && Notice(game) == StackedNotice && Count(controller) == before + 1,
-                    label + " a supported upper prop refuses pickup with its original notice and one cue", AudioDetail(feedback, noSound));
+                bool stackedNoticeObserved = observedWarningCount == 0 ? Notice(game) == StackedNotice :
+                    observedWarningCount == 1 && observedWarning == StackedNotice;
+                check(host.Held == null && stackedNoticeObserved && Count(controller) == before + 1,
+                    label + " a supported upper prop refuses pickup with its original notice and one cue",
+                    "notice=" + Notice(game) + " event=" + observedWarning + " eventCount=" + observedWarningCount +
+                    " originalWarningSubscribers=" + originalWarningSubscribers + " originalUiWarningSubscribers=" + originalUiWarningSubscribers +
+                    " " + AudioDetail(feedback, noSound));
                 check(source != null && source == reusedSource && controller.GetComponents<PickupDeniedFeedback>().Length == 1,
                     label + " repeated pickup refusals reuse one feedback source", AudioDetail(feedback, noSound));
                 check(lowerBefore.Matches(lower) && upperBefore.Matches(upper),
@@ -272,6 +311,7 @@ namespace ShadeLink
             }
             finally
             {
+                if (warningObserverAttached && tutorialHost != null) tutorialHost.InteractionWarning -= observeWarning;
                 if (interaction != null && host.Held == lower && lower != null)
                     try { interaction.Cancel(true); } catch (Exception error) { check(false, label + " fixture hold cleanup", error.Message); }
                 var currentFeedback = controller.GetComponent<PickupDeniedFeedback>();

@@ -26,7 +26,19 @@ namespace ShadeLink.Beach
             var renderer=GetComponent<MeshRenderer>();renderer.sharedMaterial=ownedMaterial;renderer.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
             Font.textureRebuilt+=UpdateFont;
         }
-        void UpdateFont(Font font){var mesh=GetComponent<TextMesh>();if(mesh!=null&&font==mesh.font&&ownedMaterial!=null)ownedMaterial.mainTexture=font.material.mainTexture;}
-        void OnDestroy(){Font.textureRebuilt-=UpdateFont;if(ownedMaterial!=null){if(Application.isPlaying)Destroy(ownedMaterial);else DestroyImmediate(ownedMaterial);}}
+        void UpdateFont(Font font)
+        {
+            // An inactive label initialized by an Editor fixture may never receive
+            // OnDestroy. A retained font callback must release its own resources.
+            if(this==null){ReleaseFontResources();return;}
+            var mesh=GetComponent<TextMesh>();if(mesh!=null&&font==mesh.font&&ownedMaterial!=null)ownedMaterial.mainTexture=font.material.mainTexture;
+        }
+        void OnDestroy(){ReleaseFontResources();}
+        void ReleaseFontResources()
+        {
+            Font.textureRebuilt-=UpdateFont;
+            var material=ownedMaterial;ownedMaterial=null;
+            if(material!=null){if(Application.isPlaying)Destroy(material);else DestroyImmediate(material);}
+        }
     }
 }
