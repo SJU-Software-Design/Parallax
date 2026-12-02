@@ -171,9 +171,7 @@ namespace ShadeLink.Gallery
                 else if(game.aimed!=null)
                     GUI.Label(new Rect(570,654,520,42),"[왼쪽 클릭]  "+game.aimed.title,text);
                 if(game.showHints && game.HintKey != null && game.NikeHintPage > 0)
-                    GlassTrial.HelpHudController.DrawEclipseHintPanel("HINT " + game.NikeHintPage + " / 3", GlassTrial.HintCatalogue.Text(game.HintKey, game.NikeHintPage), game.NikeHintPage, 1570, 855, 520);
-                else if(game.showHints && game.HintKey == null)
-                    GlassTrial.HelpHudController.DrawHintPanel("힌트", game.conceptLayout?game.RoomHint:GalleryWorld.Hints[game.checkpoint], 1570, 855, 520);
+                    GlassTrial.HelpHudController.DrawEclipseHintPanel(GlassTrial.HintCatalogue.Title(game.HintKey, game.NikeHintPage), GlassTrial.HintCatalogue.Text(game.HintKey, game.NikeHintPage), game.NikeHintPage, 1570, 855, 520, GlassTrial.HintCatalogue.PageCount(game.HintKey));
                 bool glassAvailable=GlassTrial.GlassExposureGauge.CanDisplay(game);
                 string bottomNotice=GlassTrial.MuseumStageGuide.HideLegacyCommonNotice(game.notice,glassAvailable)||GlassTrial.MuseumStageGuide.SuppressCoveredBottomNotice(game.notice,
                     GlassTrial.GlassStageNotice.CurrentStage(game),glassAvailable)?"":BottomNoticeText(game.notice);

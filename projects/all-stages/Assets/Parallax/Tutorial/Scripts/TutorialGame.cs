@@ -641,7 +641,7 @@ namespace ShadeLink.Tutorial
             string hintKey = CurrentHintKey;
             if (hintKey != activeHintKey) { activeHintKey = hintKey; if (hintPage > 0) hintPage = 1; }
             if (PlayerControls.Pressed(PlayerControls.Action.Hints) && !GlassTrial.HelpHudController.IsPresented && !GlassTrial.HelpHudController.EclipseHintTransitioning)
-                hintPage = (hintPage + 1) % 4;
+                hintPage = (hintPage + 1) % (GlassTrial.HintCatalogue.PageCount(activeHintKey) + 1);
             var frame = controls.Read(Time.deltaTime, Aimed != null, Held != null);
             bool practicedRotation = false;
             Quaternion beforeRotation = Held != null ? Held.transform.rotation : Quaternion.identity;
@@ -904,7 +904,7 @@ namespace ShadeLink.Tutorial
             }
             PlayerControls.DrawCursor(new Vector2(width / 2, height / 2), Aimed != null, Held != null, false, Accent, Color.white);
             if (!paused && hintPage > 0 && !string.IsNullOrEmpty(activeHintKey))
-                GlassTrial.HelpHudController.DrawEclipseHintPanel("HINT " + hintPage + " / 3", GlassTrial.HintCatalogue.Text(activeHintKey, hintPage), hintPage, width - 30, height - 50, Mathf.Min(520, width - 60));
+                GlassTrial.HelpHudController.DrawEclipseHintPanel(GlassTrial.HintCatalogue.Title(activeHintKey, hintPage), GlassTrial.HintCatalogue.Text(activeHintKey, hintPage), hintPage, width - 30, height - 50, Mathf.Min(520, width - 60), GlassTrial.HintCatalogue.PageCount(activeHintKey));
             string notice = CurrentBottomNotice;
             DrawRotationHint(width, height);
             var glassNotice = GetComponent<GlassTrial.TutorialGlassNotice>();

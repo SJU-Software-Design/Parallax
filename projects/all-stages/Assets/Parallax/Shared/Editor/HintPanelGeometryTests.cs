@@ -66,7 +66,9 @@ namespace ShadeLink.Editor
                                 foreach (string body in entry.pages)
                                 {
                                     float bodyHeight = measure.CalcHeight(new GUIContent(body), panelWidth - 48);
-                                    float height = Mathf.Max(82, bodyHeight + 85);
+                                    text.fontSize = 19 * textScale;
+                                    float tmpHeight = text.GetPreferredValues(body, panelWidth - 48, float.PositiveInfinity).y;
+                                    float height = HelpHudController.HintPanelRequiredHeight(bodyHeight, tmpHeight, true);
                                     float scale;
                                     Rect rect = HelpHudController.HintPanelScreenRect(mapMatrix, display, right, bottom, panelWidth, height, out scale);
                                     CheckInside(rect, display, entry.id + " width=" + panelWidth);
