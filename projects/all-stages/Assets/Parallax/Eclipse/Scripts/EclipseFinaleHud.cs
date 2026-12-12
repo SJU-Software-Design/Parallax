@@ -38,13 +38,13 @@ namespace ShadeLink.Eclipse
                 if (game.FinalQuitFadeActive)
                 {
                     GUI.matrix = Matrix4x4.identity;
-                    Fill(new Rect(0, 0, Screen.width, Screen.height), new Color(0, 0, 0, game.QuitFadeAlpha));
+                    Fill(new Rect(0, 0, Screen.width, Screen.height), new Color(1, 1, 1, game.QuitFadeAlpha));
                     float thanks = game.ExitPresentation != null ? game.ExitPresentation.ThanksAlpha : 0;
                     if (thanks > 0)
                     {
                         int size = Mathf.RoundToInt(42 * Mathf.Min(Screen.width / 1920f, Screen.height / 1080f));
                         Label(new Rect(0, Screen.height * .42f, Screen.width, Screen.height * .16f),
-                            EclipseExitPresentation.ClosingThanksText, size, new Color(ivory.r, ivory.g, ivory.b, thanks), TextAnchor.MiddleCenter);
+                            EclipseExitPresentation.ClosingThanksText, size, new Color(0, 0, 0, thanks), TextAnchor.MiddleCenter);
                     }
                     return;
                 }
@@ -63,6 +63,7 @@ namespace ShadeLink.Eclipse
                     if (!ParallaxGameShell.OwnsPauseMenus) StandaloneMenu();
                     return;
                 }
+                if (game.InDesert) return;
                 if (GameShellSettingsRuntime.ShowControlHints && !GlassTrial.EclipseGlassHud.ReplacesHud(game))
                 {
                     Label(new Rect(38, 28, 440, 48), "PARALLAX  /  ECLIPSE", 22, ivory);

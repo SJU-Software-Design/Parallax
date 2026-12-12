@@ -1,0 +1,4 @@
+Ground092A sand color texture by ambientCG
+Source: https://ambientcg.com/view?id=Ground092A
+License: CC0 1.0 Universal
+Changes: resized from 4096 x 4096 to 2048 x 2048 and recompressed as JPEG.

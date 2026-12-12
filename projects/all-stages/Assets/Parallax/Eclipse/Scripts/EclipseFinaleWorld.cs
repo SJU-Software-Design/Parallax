@@ -9,7 +9,7 @@ namespace ShadeLink.Eclipse
     {
         public const float SignWidth = 3.4f, SignHeight = 1.15f;
         public const int MoonSupportMask = 1 << 8;
-        public const float DoorX = .60f, DoorWidth = .20f, DoorHeight = .66f, DoorBottom = .035f;
+        public const float DoorX = .60f, DoorWidth = .20f, DoorHeight = .90f, DoorBottom = .035f;
         EclipseFinaleGame game;
         Light sunlight;
         Transform corridor;
@@ -18,6 +18,7 @@ namespace ShadeLink.Eclipse
         readonly List<Collider> signColliders = new List<Collider>();
         readonly List<Material> materials = new List<Material>();
         Material boardMat, glyphMat, trimMat, floorMat, seamMat;
+        Light exitGlow;
         AudioSource ambience;
         bool legacyAmbienceEnabled=true,legacyAmbienceStarted;
         public AudioSource LegacyAmbientSource => ambience;
@@ -128,6 +129,11 @@ namespace ShadeLink.Eclipse
             BuildSun(); BuildStars(); BuildMoon(); BuildSign();
             selectedExit=EclipseExitSignSource.Install(game.exitSign);
             ExitOriginalAssetReady=selectedExit.Ready;
+            // Keep the source adapter and gameplay colliders, but show only the
+            // unified procedural slab rather than layering the original model.
+            if(selectedExit.SourceVisual!=null)selectedExit.SourceVisual.gameObject.SetActive(false);
+            foreach(var renderer in game.exitSign.GetComponentsInChildren<Renderer>(true))
+                if(selectedExit.SourceVisual==null||!renderer.transform.IsChildOf(selectedExit.SourceVisual))renderer.enabled=true;
             BuildCorridor(); BuildAudio();
         }
 
@@ -461,34 +467,45 @@ namespace ShadeLink.Eclipse
         }
         void BuildSign()
         {
-            game.exitSign=new GameObject("Exit / the dark stem of i is a real opening").transform;game.exitSign.SetParent(transform);
-            boardMat=Material("Phosphorescent sign body",new Color(.66f,.71f,.68f));
-            glyphMat=Material("Phosphorescent lettering",new Color(.74f,.77f,.72f),true);
-            trimMat=Material("Sign perimeter",new Color(.43f,.48f,.44f),true);
-            var black=Material("Unlit opening / no phosphor",new Color(.001f,.002f,.003f),true);
+            game.exitSign=new GameObject("Exit / luminous i opening").transform;game.exitSign.SetParent(transform);
+            boardMat=Material("Deep green sign body",new Color(.025f,.24f,.105f),true);
+            glyphMat=Material("White lettering",new Color(.92f,.95f,.92f),true);
+            trimMat=Material("Sign perimeter",new Color(.025f,.24f,.105f),true);
+            var whiteVoid=Material("White light inside the i",Color.white,true);
             float left=DoorX-DoorWidth*.5f,right=DoorX+DoorWidth*.5f,top=DoorBottom+DoorHeight;
-            SignPart("Left body",new Vector3((-SignWidth*.5f+left)*.5f,SignHeight*.5f,0),new Vector3(left+SignWidth*.5f,SignHeight,.10f));
-            SignPart("Right body",new Vector3((right+SignWidth*.5f)*.5f,SignHeight*.5f,0),new Vector3(SignWidth*.5f-right,SignHeight,.10f));
-            SignPart("Above i opening",new Vector3(DoorX,(top+SignHeight)*.5f,0),new Vector3(DoorWidth,SignHeight-top,.10f));
-            SignPart("Below i opening",new Vector3(DoorX,DoorBottom*.5f,0),new Vector3(DoorWidth,DoorBottom,.10f));
-            Box("Black depth inside the i",new Vector3(DoorX,DoorBottom+DoorHeight*.5f,.20f),new Vector3(DoorWidth,DoorHeight,.015f),black,game.exitSign,false);
-            foreach(float x in new[]{-SignWidth*.5f,SignWidth*.5f})Box("Thin vertical sign frame",new Vector3(x,SignHeight*.5f,-.063f),new Vector3(.025f,SignHeight,.014f),trimMat,game.exitSign,false);
-            foreach(float y in new[]{.01f,SignHeight-.01f})Box("Thin horizontal sign frame",new Vector3(0,y,-.063f),new Vector3(SignWidth,.025f,.014f),trimMat,game.exitSign,false);
-            // Lettering uses actual strokes, leaving the lowercase i stem empty.
-            Stroke("E spine",-.67f,.54f,.10f,.70f);Stroke("E top",-.46f,.84f,.48f,.10f);Stroke("E middle",-.49f,.55f,.40f,.10f);Stroke("E foot",-.46f,.24f,.48f,.10f);
-            Stroke("x slash",.12f,.48f,.10f,.57f,38);Stroke("x backslash",.12f,.48f,.10f,.57f,-38);
-            Sphere("i dot / illuminated, solid",new Vector3(DoorX,.87f,-.075f),new Vector3(.205f,.205f,.025f),glyphMat,game.exitSign);
-            Stroke("t stem",1.04f,.57f,.10f,.70f);Stroke("t crossbar",1.04f,.69f,.38f,.09f);Stroke("t curved foot",1.13f,.24f,.25f,.09f);
-            // Running-person pictogram echoes the supplied Exit reference.
-            Stroke("Pictogram top",-1.24f,.99f,.67f,.055f);Stroke("Pictogram left",-1.55f,.59f,.055f,.83f);Stroke("Pictogram right",-.92f,.59f,.055f,.83f);
-            Sphere("Runner head",new Vector3(-1.25f,.82f,-.077f),new Vector3(.14f,.14f,.025f),glyphMat,game.exitSign);
-            Stroke("Runner body",-1.25f,.61f,.10f,.29f,-22);Stroke("Runner front arm",-1.10f,.66f,.10f,.23f,42);Stroke("Runner rear arm",-1.38f,.65f,.10f,.24f,-47);
-            Stroke("Runner leading leg",-1.12f,.36f,.10f,.32f,36);Stroke("Runner trailing leg",-1.39f,.34f,.10f,.35f,-38);
+            SignPart("Left body",new Vector3((-SignWidth*.5f+left)*.5f,SignHeight*.5f,0),new Vector3(left+SignWidth*.5f,SignHeight,.22f));
+            SignPart("Right body",new Vector3((right+SignWidth*.5f)*.5f,SignHeight*.5f,0),new Vector3(SignWidth*.5f-right,SignHeight,.22f));
+            SignPart("Above i opening",new Vector3(DoorX,(top+SignHeight)*.5f,0),new Vector3(DoorWidth,SignHeight-top,.22f));
+            SignPart("Below i opening",new Vector3(DoorX,DoorBottom*.5f,0),new Vector3(DoorWidth,DoorBottom,.22f));
+            // This visual has no collider: the existing i-shaped opening and
+            // traversal trigger continue to determine whether the player fits.
+            Box("White void / no collision",new Vector3(DoorX,DoorBottom+DoorHeight*.5f,0),new Vector3(DoorWidth,DoorHeight,.002f),whiteVoid,game.exitSign,false);
+            Stroke("E spine",-1.27f,.57f,.12f,.73f);Stroke("E top",-1.04f,.88f,.55f,.12f);Stroke("E middle",-1.08f,.57f,.46f,.12f);Stroke("E foot",-1.04f,.26f,.55f,.12f);
+            Stroke("X slash",-.13f,.57f,.12f,.84f,38);Stroke("X backslash",-.13f,.57f,.12f,.84f,-38);
+            Stroke("T stem",1.19f,.56f,.12f,.75f);Stroke("T top",1.19f,.88f,.58f,.12f);
+            var lightNode=new GameObject("White hole / soft spill light");lightNode.transform.SetParent(game.exitSign,false);
+            lightNode.transform.localPosition=new Vector3(DoorX,DoorBottom+DoorHeight*.5f,-.14f);
+            exitGlow=lightNode.AddComponent<Light>();exitGlow.type=LightType.Point;exitGlow.color=Color.white;
+            exitGlow.intensity=2.2f;exitGlow.shadows=LightShadows.None;exitGlow.renderMode=LightRenderMode.ForcePixel;
+            var glowShader=Resources.Load<Shader>("Eclipse/Selected/EclipseExitGlow");
+            if(glowShader!=null)
+            {
+                var haloMaterial=new Material(glowShader){name="Eclipse / white hole halo"};materials.Add(haloMaterial);
+                foreach(float side in new[]{-1f,1f})
+                {
+                    var halo=GameObject.CreatePrimitive(PrimitiveType.Quad);halo.name="White hole / soft halo";
+                    halo.transform.SetParent(game.exitSign,false);
+                    halo.transform.localPosition=new Vector3(DoorX,DoorBottom+DoorHeight*.5f,side*.13f);
+                    halo.transform.localScale=new Vector3(DoorWidth*4,DoorHeight*1.5f,1);
+                    halo.GetComponent<Renderer>().sharedMaterial=haloMaterial;
+                    var collider=halo.GetComponent<Collider>();if(collider!=null){collider.enabled=false;Destroy(collider);}
+                }
+            }
         }
         void SignPart(string name,Vector3 position,Vector3 scale)
         {var obj=Box(name,position,scale,boardMat,game.exitSign);signColliders.Add(obj.GetComponent<Collider>());}
         void Stroke(string name,float x,float y,float width,float height,float angle=0)
-        {var obj=Box(name,new Vector3(x,y,-.067f),new Vector3(width,height,.014f),glyphMat,game.exitSign,false);obj.transform.localRotation=Quaternion.Euler(0,0,angle);}
+        {var obj=Box(name,new Vector3(x,y,-.12f),new Vector3(width,height,.014f),glyphMat,game.exitSign,false);obj.transform.localRotation=Quaternion.Euler(0,0,angle);}
         void BuildCorridor()
         {
             corridor=new GameObject("Final black corridor and open airlock").transform;corridor.SetParent(transform);corridor.position=new Vector3(0,-70,0);
@@ -584,14 +601,14 @@ namespace ShadeLink.Eclipse
             selectedExit?.SetDarkness(t);
             if(coronaMaterial!=null)coronaMaterial.SetFloat("_Visibility",Mathf.Lerp(.24f,1,t));
             RenderSettings.ambientLight=Color.Lerp(new Color(.27f,.30f,.34f),new Color(.003f,.005f,.009f),t);
-            boardMat.color=Color.Lerp(new Color(.66f,.71f,.68f),new Color(.018f,.18f,.085f),t);
-            boardMat.SetColor("_EmissionColor",new Color(.005f,.09f,.029f)*t);
-            glyphMat.color=Color.Lerp(new Color(.74f,.77f,.72f),new Color(.43f,1,.65f),t);
-            trimMat.color=Color.Lerp(new Color(.43f,.48f,.44f),new Color(.08f,.48f,.25f),t);
+            boardMat.color=new Color(.025f,.24f,.105f);
+            glyphMat.color=new Color(.92f,.95f,.92f);
+            trimMat.color=boardMat.color;
         }
         void OnDestroy(){foreach(var material in shelterMaterials)if(material!=null){if(Application.isPlaying)Destroy(material);else DestroyImmediate(material);}}
         void LateUpdate()
         {
+            if(exitGlow!=null && game!=null)exitGlow.range=Mathf.Clamp(game.ExitScale*1.6f,1f,24f);
             // EXIT moves the camera after the normal eclipse tick has stopped.
             // Refresh after all camera movement, without retesting the solve or
             // moving the player, lunar mesh, Sun source or directional light.

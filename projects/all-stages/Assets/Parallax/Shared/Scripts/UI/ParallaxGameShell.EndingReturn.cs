@@ -47,11 +47,10 @@ public partial class ParallaxGameShell
     }
     void DrawEndingTitleReveal()
     {
-        // On MainMenu the original title timeline draws the black background and
-        // reveals the photograph; no second mask covers the fading title.
-        if (!endingReturnArmed) return;
+        // Carry the ending's white screen across scene loading, then reveal the title.
+        if (!EndingTitleRevealActive) return;
         Matrix4x4 matrix = GUI.matrix; Color color = GUI.color;
-        GUI.matrix = Matrix4x4.identity; GUI.color = Color.black;
+        GUI.matrix = Matrix4x4.identity; GUI.color = new Color(1, 1, 1, EndingTitleRevealAlpha);
         GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
         GUI.matrix = matrix; GUI.color = color;
     }
