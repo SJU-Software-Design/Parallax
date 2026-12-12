@@ -6,7 +6,9 @@ namespace ShadeLink.Eclipse
     {
         readonly FirstPersonMotor sharedLocomotion = new FirstPersonMotor
         {
-            GroundFilter = PlacementSupport.IsUsableGround
+            GroundFilter = PlacementSupport.IsUsableGround,
+            FallGravity = 4f,
+            FallTerminalSpeed = 6f
         };
         PlayerMovementAudio sharedMovementAudio;
         bool sharedJumpHeld, sharedPendingDrop;
