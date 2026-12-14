@@ -149,7 +149,7 @@ namespace GlassTrial
         void Update()
         {
             if (!ready || game == null) return;
-            bool active = game.started && !game.paused && !game.EndingSequenceActive && game.phase == FinalePhase.Chamber && !ParallaxGameShell.BlocksGameplay;
+            bool active = game.started && !game.paused && !game.InDesert && !game.EndingSequenceActive && game.phase == FinalePhase.Chamber && !ParallaxGameShell.BlocksGameplay;
             capture.captureEnabled = active; capture.blurStrength = 1;
             if (!active) { canvas.enabled = false; previousTotality = game.totality; return; }
             if (game.totality && !previousTotality) successUntil = Time.unscaledTime + 4f;

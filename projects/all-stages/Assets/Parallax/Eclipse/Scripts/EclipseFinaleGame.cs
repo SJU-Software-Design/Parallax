@@ -73,6 +73,8 @@ namespace ShadeLink.Eclipse
         readonly PlayerControls controls = new PlayerControls();
         public EclipseEndingCredits Credits { get; private set; }
         public EclipseExitPresentation ExitPresentation { get; private set; }
+        EclipseDesertPortal desertPortal;
+        public bool InDesert { get; private set; }
         public float VisualCoverage { get; private set; }
         public float TotalityStableTime { get; private set; }
         public bool EndingReturnReady => ExitPresentation != null && ExitPresentation.ReturnReady;
@@ -123,6 +125,8 @@ namespace ShadeLink.Eclipse
             cameraObject.tag = "MainCamera";
             view.clearFlags = CameraClearFlags.SolidColor; view.backgroundColor = new Color(.005f, .009f, .022f);
             view.allowHDR = true;
+            desertPortal = exitSign.gameObject.AddComponent<EclipseDesertPortal>();
+            desertPortal.Configure(view);
             cameraObject.AddComponent<AudioListener>();
             ConfigureSharedControls(); PlayerControls.ConfigureCamera(view);
             Credits = gameObject.AddComponent<EclipseEndingCredits>();
@@ -142,6 +146,8 @@ namespace ShadeLink.Eclipse
         public void ResetGame(bool play = true)
         {
             Time.timeScale = 1;
+            desertPortal?.ResetToPreview();
+            InDesert = false;
             if (Credits != null) Credits.ResetSequence();
             if (world != null) world.SetSunPresentationPosition(PuzzleSunPosition);
             ExitPresentation?.ResetPresentation();
@@ -291,6 +297,11 @@ namespace ShadeLink.Eclipse
             previousFeet = body.transform.position;
             StepSharedMovement(dt, movement, jump);
             SyncCamera();
+            if (InDesert)
+            {
+                if (desertPortal.ReachedEnding(body.transform.position)) BeginExitFade();
+                return;
+            }
             UpdateHeld(dt);
             FlushSharedControlDrop();
             UpdateMoonMotion(dt);
@@ -322,7 +333,7 @@ namespace ShadeLink.Eclipse
         public void UpdateAim()
         {
             aimed = FinaleItem.None;
-            if (phase != FinalePhase.Chamber || held != FinaleItem.None || EndingSequenceActive) return;
+            if (InDesert || phase != FinalePhase.Chamber || held != FinaleItem.None || EndingSequenceActive) return;
             var ray = new Ray(view.transform.position, view.transform.forward);
             bool hitsMoon = RaySphere(ray, moon.position, MoonRadius, out float moonDistance);
             if (ExitUnlocked && totality && RaySign(ray, out float signDistance) && (!hitsMoon || signDistance < moonDistance))
@@ -685,14 +696,34 @@ namespace ShadeLink.Eclipse
         }
         void CheckDoor()
         {
-            if (!ExitUnlocked || !totality || held != FinaleItem.None || ExitFalling || !DoorFits) return;
             Vector3 current = exitSign.InverseTransformPoint(body.transform.position);
             Vector3 previous = exitSign.InverseTransformPoint(previousFeet);
-            float clearance = EclipseFinaleWorld.DoorWidth * .5f - body.radius / ExitScale;
-            if (Mathf.Abs(current.x - EclipseFinaleWorld.DoorX) > clearance) return;
-            if (current.y < -.08f || current.y + body.height / ExitScale > EclipseFinaleWorld.DoorBottom + EclipseFinaleWorld.DoorHeight) return;
-            if (previous.z < .16f && current.z >= -.015f)
+            // A player may approach the opening from either side of the sign.
+            if (!((previous.z < 0 && current.z >= 0) || (previous.z > 0 && current.z <= 0))) return;
+            float crossing = previous.z / (previous.z - current.z);
+            Vector3 atDoor = Vector3.Lerp(previous, current, crossing);
+            if (Mathf.Abs(atDoor.x - EclipseFinaleWorld.DoorX) > EclipseFinaleWorld.DoorWidth * .5f ||
+                atDoor.y < -.08f || atDoor.y > EclipseFinaleWorld.DoorBottom + EclipseFinaleWorld.DoorHeight) return;
+            if (!ExitUnlocked || !totality || held != FinaleItem.None || ExitFalling)
             {
+                Debug.LogWarning("ECLIPSE_PORTAL_BLOCKED: exitUnlocked=" + ExitUnlocked +
+                    " totality=" + totality + " held=" + held + " exitFalling=" + ExitFalling +
+                    " doorFits=" + DoorFits + " scale=" + ExitScale.ToString("F2"));
+                return;
+            }
+            // The capsule has already crossed the physical opening. Do not add a
+            // second size margin that rejects a passage the controller allowed.
+            if (desertPortal != null && desertPortal.Ready)
+            {
+                held = aimed = FinaleItem.None;
+                exposure = 0; hint = 0; noticeUntil = 0;
+                ClearSharedControlInput();
+                InDesert = true;
+                Teleport(desertPortal.Enter());
+            }
+            else
+            {
+                Debug.LogWarning("ECLIPSE_PORTAL_BLOCKED: desert portal was not initialized; using original ending.");
                 BeginExitFade();
             }
         }
