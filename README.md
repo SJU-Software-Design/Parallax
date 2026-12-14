@@ -1,101 +1,80 @@
 <p align="center">
-  <img src="projects/all-stages/Assets/Parallax/Shared/Branding/ParallaxIcon.png" alt="Parallax 퍼즐 P" width="320">
+  <img src="projects/all-stages/Assets/Parallax/Shared/Branding/ParallaxIcon.png" alt="Parallax 공식 로고" width="176">
 </p>
 
-# Parallax
+<h1 align="center">Parallax</h1>
 
-최신 통합 소스는 **0.39.0 · 시작화면 → 튜토리얼 → 미술관 → 해변 → 일식 엔딩**입니다. 시작화면, 일시정지·환경설정·조작키, 체크포인트 저장·이어하기와 크레딧을 연결하고, 관리자는 맵을 선택한 뒤 14개 하위 구간에서 테스트할 수 있습니다.
+<p align="center"><strong>주사위 하나로 뜨거운 햇볕을 피할 수 있을까요?</strong></p>
 
-Unity **6000.3.24f1 / Built-in / Mono + Windows Build Support**가 필요합니다. 통합 소스는 **projects/all-stages**입니다.
+**Parallax**는 원근과 그림자로 길을 만드는 1인칭 퍼즐 게임입니다. 물체를 멀리 놓으면 커지고, 가까이 놓으면 작아집니다.
 
-~~~powershell
-./scripts/run-complete.ps1 -BuildOnly
-./scripts/run-complete.ps1 -Run
-~~~
+발밑의 주사위를 집고 먼 벽을 바라보세요. 화면 속 주사위는 같은 크기로 보입니다. 그런데 내려놓고 다가가 보면 어느새 키보다 커져 있습니다. 이제 그 주사위가 드리운 그늘을 따라 걸어 보세요.
 
-저장소 루트의 **[run-complete.cmd](run-complete.cmd)**로도 빌드하고 실행할 수 있습니다. 빌드는 별도 생성 폴더에서 진행하며 성공한 동일 소스 빌드는 재사용합니다. 자세한 조작·관리자 구간·엔딩·검증·출처는 **[0.39 통합본 안내](docs/PlayerShellAndEnding.md)**를 확인하세요. 팀원이 작업 중인 별도 글래스 HUD 시안 PR은 포함하지 않습니다.
+<p align="center">
+  <img src="docs/tutorial-stage3-review/02-grown-dice-shadow-route.png" alt="커다란 주사위가 통로에 드리운 그늘" width="32%">
+  <img src="docs/museum-nike-discovery-review/03-released.png" alt="조명이 비추는 미술관의 니케 조각상과 벽면 윤곽" width="32%">
+  <img src="docs/review/detail-polish-20261129/after/09-beach-workspace.png" alt="파라솔 너머로 바다가 보이는 그림자 배 제작소" width="32%">
+</p>
 
-[기존 Windows 릴리스](https://github.com/SJU-Software-Design/Parallax/releases/tag/complete-harbor-preview-20261117)는 **0.29.2의 이전 미리보기**입니다. 이 PR의 0.39 변경은 위 명령으로 소스에서 빌드하세요.
+## 주사위에서 달까지
 
----
-## 이전 버전 기록 · 레거시 실행 경로
+**미술관**에서 니케 조각상을 조명 쪽으로 옮기면 벽에 드리운 날개가 점점 커집니다. 초상화 앞에서는 몇 걸음 물러나 보세요. 흩어져 있던 눈과 코와 입이 한 얼굴로 보이는 자리가 있습니다.
 
-아래는 과거 Gallery 단독판·Library/Starship 연결 및 당시 빌드/검증 이력입니다. 현재 세 맵 통합 실행은 위의 run-complete.cmd를 사용하세요. 기존 기록과 이전 명령은 보존합니다.
+**해변**에서는 그늘이 곧 길입니다. 파라솔을 어디에 놓아야 물 위를 건널 수 있을까요? 선착장에서는 흩어진 그림자 조각을 모아 직접 올라탈 배를 만듭니다.
 
-미술관 최신 소스는 **v0.25.0**입니다. 마지막 성당 조형물의 손 사이 통로를 약 21% 넓히고, 손이 2.2초 동안 천천히 벌어지도록 바꿨습니다. 개방 초반 0.25초 동안 화면 진동이 커지고, 손이 멈춘 뒤에는 0.8초 동안 여진이 잦아듭니다. 기존 얼굴 커튼 연출·안전한 벽 조명·니케 그림과 액자 열쇠·도서관 연결을 유지합니다. 자세한 조작은 통합 프로젝트 README를 확인하세요.
+**일식**을 만드는 마지막 퍼즐에서는 처음 주사위를 집었던 것처럼 달을 들어 올립니다. 달이 태양을 조금씩 가릴 때마다 발밑의 빛도 함께 사라집니다.
 
-해변맵 최신 소스는 **v0.16.1**입니다. 모래성 목표가 보이는 열린 해변, 태양광 센서, 그림자 조립 보드와 직접 운반하는 그늘 배, 두 성벽 조각과 파라솔로 오르는 마지막 퍼즐을 포함합니다. Unity에서 `projects/all-stages/Assets/Parallax/Beach/Scenes/Beach.unity`를 열거나 Windows에서 `해변_실행.cmd`를 실행하세요. 첫 실행은 설치된 Unity 6000.3.24f1로 저장된 씬을 빌드합니다. [해변 플레이·검증 안내](projects/all-stages/README.md#해변-v0161).
+## 플레이하기
 
-이전 Gallery 조작 수정판 **v5**에서는 뒤로 이동할 때 크기 상한 때문에 빈 공간에서 거리가 고정되던 문제를 수정했습니다. [영상 원인 분석과 수정](docs/controls/held-backward-v5-review.md). 물체를 잡으면 거리 제한 원인과 지점을 표시하며 **F3**으로 켜고 끕니다. [진단 화면 읽는 법](docs/controls/held-distance-diagnostics.md).
+- **[Windows 체험판 0.29.2 다운로드](https://github.com/SJU-Software-Design/Parallax/releases/tag/complete-harbor-preview-20261117)** · ZIP 파일의 압축을 모두 풀고 `Parallax.exe`를 실행하세요. Unity 설치 없이 출항까지 플레이할 수 있습니다.
+- **[전체 게임 실행 방법](#소스에서-실행하기)** · 현재 소스를 Unity에서 열거나 Windows용으로 빌드하면 일식과 사막 엔딩까지 플레이할 수 있습니다.
 
-Unity **6000.3.24f1 / Built-in / Mono** 원근·그림자 퍼즐 프로젝트입니다. 개발의 기준은 **`projects/all-stages`**이며 Gallery·Library·Beach·Starship이 들어 있습니다. Gallery 단독판도 `projects/gallery`에 보존하고 같은 공통 조작 수정을 적용합니다.
+### 기본 조작 · 통합판
 
-## 폴더
+| 동작 | 키 또는 마우스 |
+| --- | --- |
+| 이동 · 시점 조절 | `W` `A` `S` `D` · 마우스 이동 |
+| 점프 | `Space` |
+| 물체 잡기 · 놓기 | 왼쪽 클릭으로 잡고 다시 클릭해 놓기 |
+| 들고 있는 물체 회전 | 오른쪽 버튼을 누른 채 마우스 이동 |
+| 잡기 취소 · 상호작용 | `Backspace` · `E` |
+| 힌트 · 조작 안내 | `H` · `K` |
+| 현재 구간 다시 시작 · 일시정지 | `R` · `Esc` |
 
-```text
-projects/
-  all-stages/       네 스테이지의 주 Unity 프로젝트
-  gallery/          Gallery 단독 Unity 프로젝트
-builds/
-  archive/          기존 배포 실행본 — 이번 소스 수정은 포함하지 않음
-  windows/          새 Windows 빌드 출력
-  macos/            새 macOS 빌드 출력
-artifacts/
-  reports/          이전 검토·검증 산출물
-  validation/       이번 검사 로그와 결과, Git 제외
-archive/work/       이전 제작 도구·임시 소스·진단 실행본 보존
-scripts/            저장소 공통 빌드·검증 명령
-tests/              빌드 명령 회귀 검사
-docs/               현재 설명과 변경 기록
-```
+진행 상황은 체크포인트에 저장됩니다. 시작 화면에서 **이어하기**를 선택하면 마지막 체크포인트에서 다시 시작합니다. **환경설정**에서 조작키와 마우스 감도를 바꿀 수 있습니다.
 
-파일을 삭제하지 않고 이동했습니다. [이전→현재 경로](docs/project-layout-migration.json)를 참고하세요. Unity의 `Assets` 내부 경로와 기존 `.meta` GUID는 유지합니다.
+## 소스에서 실행하기
 
-## 이번 접촉 수정
+Unity Hub에서 **Unity 6000.3.24f1**을 설치하세요. 프로젝트는 Built-in 렌더 파이프라인을 사용합니다.
 
-가까운 사물이나 벽에 접근하면 **들고 있는 물체의 거리와 크기를 함께 줄이고, 멀어지면 다시 회복**합니다. 운반 미리보기의 크기 하한과 플레이어 겹침 허용은 놓기 조건과 분리했습니다. 놓을 수 없는 상태에서도 시선 추적은 계속하며, 그 이유를 표시합니다. 다른 소품과 벽은 여전히 투영 장애물이며 실제 놓기 검사는 유지합니다.
+**Unity 에디터**에서 플레이하려면 [`projects/all-stages`](projects/all-stages)를 프로젝트로 열고 [`MainMenu.unity`](projects/all-stages/Assets/Parallax/Shared/Scenes/MainMenu.unity)를 실행하세요.
 
-상세 원인·동작·제한·검증은 [접촉 수정 기록](docs/controls/held-contact-v2-fix.md)에 정리했습니다. 좌클릭 잡기·놓기, 우클릭 누른 채 마우스 회전, Backspace 취소를 사용합니다.
-
-## 열기와 실행
-
-Unity Hub에서 `projects/all-stages` 또는 `projects/gallery`를 프로젝트로 추가합니다. 네 스테이지의 씬은 `projects/all-stages/Assets/Parallax/<스테이지>/Scenes/`에 있습니다.
-
-기존 실행본은 `builds/archive`에 보존했습니다. **`추가판_실행.cmd` 또는 `play-gallery.cmd`는 2026-11-01의 새 Gallery 수정판**, `play-starship.cmd`는 새 Starship 수정판을 실행합니다. 이전 Gallery는 `play-archive-gallery.cmd`로 실행합니다. 새 실행본은 정식 Unity Editor에서 씬·셰이더·코드를 모두 재빌드했습니다.
-
-## 빌드
-
-Editor를 닫고 저장소 최상위에서 실행합니다. Build Support (Mono)가 필요합니다. 기존처럼 빌드 도구가 씬을 재생성하므로 수동 편집한 씬은 별도 이름으로 저장하세요.
+**Windows x64**용 실행 파일을 만들려면 Windows Build Support (Mono)를 설치한 뒤 저장소 루트의 [`run-complete.cmd`](run-complete.cmd)를 실행하세요. PowerShell에서는 용도에 맞춰 아래 명령 중 하나를 실행해도 됩니다.
 
 ```powershell
-# Gallery 단독판 → builds/windows/gallery/Parallax.exe
-.\scripts\build-windows.ps1 -UnityEditor 'C:\path\to\Editor\Unity.exe'
+# 빌드 후 게임 시작
+.\scripts\run-complete.ps1 -Run
 
-# 전체 프로젝트의 Starship → builds/windows/all-stages/Parallax_Unity_v0.13.1_Starship/
-.\projects\all-stages\Tools\Build\Build-Starship.ps1 -UnityEditor 'C:\path\to\Editor\Unity.exe'
+# 실행 파일만 빌드
+.\scripts\run-complete.ps1 -BuildOnly
 ```
 
-```bash
-# Gallery 단독판 → builds/macos/gallery/Parallax.app
-./scripts/build-mac.sh '/Applications/Unity/Hub/Editor/6000.3.24f1/Unity.app/Contents/MacOS/Unity'
-```
+기본 실행 파일은 `Builds\Latest\Tutorial\Parallax.exe`입니다. 스크립트는 별도 폴더에서 빌드하고, 소스가 같으면 이전에 성공한 빌드를 재사용합니다.
 
-Editor 경로는 `UNITY_EDITOR_PATH` 환경 변수도 지원합니다. 전체 프로젝트의 다른 스테이지는 각 `Tools/Build` 명령이나 Unity의 Parallax 메뉴를 사용합니다. 내보낸 Unity 프로젝트만 별도로 연 경우 빌드는 해당 프로젝트의 `Builds` 아래로 저장됩니다.
+## 저장소 구조
 
-## 검증
+| 경로 | 내용 |
+| --- | --- |
+| [`projects/all-stages/Assets/Parallax`](projects/all-stages/Assets/Parallax) | 튜토리얼, 미술관, 해변, 일식의 씬과 게임 로직 |
+| [`Shared`](projects/all-stages/Assets/Parallax/Shared) · [`UI`](projects/all-stages/Assets/Parallax/UI) | 공통 이동과 물체 조작, 저장, 메뉴와 화면 안내 |
+| [`scripts`](scripts) · [`tests`](tests) | 빌드와 실행 스크립트, 패키징 경로와 빌드 명령 테스트 |
+| [`docs`](docs) | 조작 방식, 스테이지별 변경 기록과 검증 자료 |
+| [`projects/gallery`](projects/gallery) · [`builds/archive`](builds/archive) | 미술관 단독 프로젝트와 이전 배포본 |
 
-두 Unity 프로젝트 각각에서 아래 Editor 진입점을 실행합니다.
+<details>
+<summary>개발 기록과 에셋 출처</summary>
 
-```text
--executeMethod ShadeLink.Editor.PhysicsPackageValidation.RunAll
-```
+- [저장과 구간별 테스트 안내](docs/PlayerShellAndEnding.md) · [물체를 벽 가까이 옮길 때의 동작](docs/controls/held-contact-v2-fix.md) · [이전 버전 실행 및 검증 기록](https://github.com/SJU-Software-Design/Parallax/blob/8a6e291217206e0272746b23b31d0fd5da911fa0/README.md)
+- [공식 로고](docs/Branding.md) · [공통 에셋](projects/all-stages/Assets/Parallax/Shared/ThirdParty/PlayerShellSources) · [미술관](projects/all-stages/Assets/Parallax/Gallery/ThirdParty) · [해변](projects/all-stages/Documentation/ThirdParty) · [일식](projects/all-stages/Assets/Parallax/Eclipse/ThirdParty) · [사막 모래 텍스처](projects/all-stages/Assets/Parallax/Eclipse/Resources/Eclipse/Selected/Ground092A_SOURCE.txt)
 
-2026-11-01에 Unity 6000.3.24f1과 Windows Mono 지원을 설치하고 두 프로젝트를 정식 Editor에서 검사·빌드했습니다. Gallery 실제 실행 검사 16개는 통과했습니다. Starship은 빌드 오류가 없지만 전체 자동 진행은 상층 이동 경로에서 미통과로 남았습니다. 자세한 결과는 [정식 Windows 빌드 기록](docs/builds/windows-contact-v2.md)에 있습니다. 처음의 임시 Mono 검사 기록은 [접촉 수정 기록](docs/controls/held-contact-v2-fix.md)에 보존했습니다.
-
-빌드 명령의 경로·출력·실패 처리는 다음으로 검사합니다. Windows에서는 PowerShell 7과 .NET Framework C# 컴파일러, macOS 명령까지 검사하려면 Git Bash가 필요합니다.
-
-```text
-python -m unittest discover -s tests -v
-```
-
-에셋 저작자·라이선스는 각 프로젝트의 `Assets/ThirdParty`, `Documentation/ThirdParty` 및 기존 실행본의 고지 파일에 보존합니다.
+</details>
