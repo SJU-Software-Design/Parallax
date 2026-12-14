@@ -1,5 +1,7 @@
 # 보유 물체 거리 제한 진단 — Gallery v4
 
+> 이 문서는 이전 버전의 검증 기록입니다. 당시 경로와 명령은 [정리 전 저장소](https://github.com/SJU-Software-Design/Parallax/tree/8b45f3ac24fb89f2ab7a3758ed9934435b0118be)에서 확인할 수 있습니다. 현재 실행 방법은 [게임 안내](../../README.md#소스에서-실행하기)를 참고하세요.
+
 2026-11-01. `play-gallery-v4.cmd` 또는 최신 `play-gallery.cmd`로 실행한다. 기존에 켜둔 v2/v3 창에는 새 표시가 없으므로 v4를 실행한다. 이전 v3는 `play-gallery-v3.cmd`로 실행할 수 있다.
 
 ## A/D로 확인하기

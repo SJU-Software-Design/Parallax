@@ -14,7 +14,7 @@ v0.21.1은 시점의 방 중앙 천창 폭을 4.4m로 줄이고 양옆에 각각
 
 1. PR의 브랜치를 체크아웃하거나 그 브랜치의 ZIP을 풉니다.
 2. Unity Hub에서 **Unity 6000.3.24f1**과 **Windows Build Support (Mono)**를 설치합니다.
-3. Unity Editor를 닫고 저장소 최상위의 **`미술관_실행.cmd`**를 더블클릭합니다.
+3. Unity Editor를 닫고 저장소 루트에서 PowerShell로 `.\scripts\run-stage.ps1 -Stage Gallery`를 실행합니다.
 
 첫 실행은 현재 소스를 별도 `Builds/StageProject`에 복사하고 미술관 씬을 준비해 빌드하므로 시간이 걸립니다. 도서관은 기존에 저장된 Library 씬과 자산을 함께 빌드하며 다시 생성하지 않습니다. 다음 실행부터는 소스 해시를 비교해 준비된 실행본을 사용합니다. 출력은 `Builds/Latest/Gallery/Parallax.exe`입니다.
 

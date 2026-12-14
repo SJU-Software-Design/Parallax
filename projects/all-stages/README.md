@@ -1,12 +1,14 @@
 # Parallax — 전체 스테이지
 
-Unity **6000.3.24f1**, Built-in, Mono. 이 폴더를 Unity Hub에서 엽니다.
+Unity **6000.3.24f1**, Built-in, Mono. 이 폴더를 Unity Hub에서 열고 `Assets/Parallax/Shared/Scenes/MainMenu.unity`에서 Play를 누르면 통합판이 시작됩니다. [통합판 실행과 조작](../../README.md#플레이하기)도 참고하세요.
 
 | 스테이지 | 씬 |
 | --- | --- |
+| Tutorial | Assets/Parallax/Tutorial/Scenes/Tutorial.unity |
 | Gallery | Assets/Parallax/Gallery/Scenes/Gallery.unity |
-| Library | Assets/Parallax/Library/Scenes/Library.unity |
 | Beach | Assets/Parallax/Beach/Scenes/Beach.unity |
+| Eclipse | Assets/Parallax/Eclipse/Scenes/Eclipse.unity |
+| Library | Assets/Parallax/Library/Scenes/Library.unity |
 | Starship | Assets/Parallax/Starship/Scenes/Starship.unity |
 
 공통 조작·투영 코드는 `Assets/Parallax/Shared/Scripts`에 있습니다. 좌클릭 잡기·놓기, 우클릭 누른 채 회전, Backspace 취소를 사용합니다.
@@ -31,7 +33,7 @@ Unity **6000.3.24f1**, Built-in, Mono. 이 폴더를 Unity Hub에서 엽니다.
 
 첫 방의 청동 그림자 이동, 로댕 〈성당〉 출구와 기존 Library 연결은 유지합니다. 튜토리얼 변경은 이번 미술관 통합에 포함하지 않았습니다.
 
-Windows에서는 저장소 최상위의 `미술관_실행.cmd`를 사용합니다. Unity 편집 경로는 `projects/all-stages`이며 Gallery 씬을 엽니다.
+Windows PowerShell에서 저장소 루트로 이동한 뒤 `.\scripts\run-stage.ps1 -Stage Gallery`를 실행합니다. Unity 편집 경로는 `projects/all-stages`이며 Gallery 씬을 엽니다.
 
 ## 해변 v0.16.1
 
@@ -42,6 +44,21 @@ Windows에서는 저장소 최상위의 `미술관_실행.cmd`를 사용합니�
 - 의자·공 등은 장식이며 필수 상호작용 사물은 11개입니다. 배 도착 문과 정상 클리어는 실제 이동·지지·그늘 판정에 따라 처리합니다.
 - 공통 조작에서는 잡을 때의 월드 방향을 유지하며, 시선을 돌려도 사물이 자동 회전하지 않습니다. 회전은 명시적인 회전 조작으로 바꿉니다.
 
-Unity에서 위 표의 Beach 씬을 열고 Play를 누르면 시작합니다. Windows 저장소 최상위의 `해변_실행.cmd`는 저장된 씬을 별도 `Builds/StageProject`에 복사해 빌드하고 실행합니다. `해변_그림자배_체험.cmd`, `해변_모래성_체험.cmd`는 해당 구간부터 체험합니다. 실행파일은 소스 PR에 포함하지 않습니다.
+## 해변 구간별 실행
+
+Unity에서 Beach 씬을 열고 Play를 누르거나 Windows PowerShell에서 저장소 루트를 기준으로 실행합니다.
+
+```powershell
+# 해변 입구
+.\scripts\run-stage.ps1 -Stage Beach
+
+# 그림자 조선소
+.\scripts\run-stage.ps1 -Stage Beach -BeachDemo Harbor
+
+# 마지막 구간
+.\scripts\run-stage.ps1 -Stage Beach -BeachDemo Castle
+```
+
+`Castle`은 예전 실행 옵션의 이름입니다. 현재 해변 씬에서는 추와 천막 다리가 있는 마지막 구간으로 이동합니다.
 
 해변 전용 Editor 검증 진입점은 `ShadeLink.Editor.BeachEntranceValidation.Run`, `BeachRouteValidation.Run`, `BeachBoatValidation.Run`, `BeachShadowHarborValidation.Run`, `BeachCastleValidation.Run`입니다. 네임스페이스는 모두 `ShadeLink.Editor`이며, `-batchmode -force-d3d11 -projectPath <프로젝트> -executeMethod <진입점> -shade-output <새 결과 폴더> -logFile <로그>`로 각각 실행합니다. 실제 PlayMode·렌더링 검증에는 `-nographics`와 `-quit`를 사용하지 않습니다. 이전 구간과 일부 물체 배치는 각 검사에서 명시한 준비 조건이며, 사람이 처음부터 끝까지 힌트 없이 플레이한 결과는 아닙니다.

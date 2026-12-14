@@ -61,6 +61,8 @@ Unity Hub에서 **Unity 6000.3.24f1**을 설치하세요. 프로젝트는 Built-
 
 기본 실행 파일은 `Builds\Latest\Tutorial\Parallax.exe`입니다. 스크립트는 별도 폴더에서 빌드하고, 소스가 같으면 이전에 성공한 빌드를 재사용합니다.
 
+개별 스테이지를 테스트하려면 Windows PowerShell에서 `.\scripts\run-stage.ps1 -Stage Gallery` 또는 `.\scripts\run-stage.ps1 -Stage Beach`를 실행하세요. [해변 구간별 시작 옵션](projects/all-stages/README.md#해변-구간별-실행)도 지원합니다.
+
 ## 저장소 구조
 
 | 경로 | 내용 |
@@ -69,12 +71,13 @@ Unity Hub에서 **Unity 6000.3.24f1**을 설치하세요. 프로젝트는 Built-
 | [`Shared`](projects/all-stages/Assets/Parallax/Shared) · [`UI`](projects/all-stages/Assets/Parallax/UI) | 공통 이동과 물체 조작, 저장, 메뉴와 화면 안내 |
 | [`scripts`](scripts) · [`tests`](tests) | 빌드와 실행 스크립트, 패키징 경로와 빌드 명령 테스트 |
 | [`docs`](docs) | 조작 방식, 스테이지별 변경 기록과 검증 자료 |
-| [`projects/gallery`](projects/gallery) · [`builds/archive`](builds/archive) | 미술관 단독 프로젝트와 이전 배포본 |
+| [`projects/gallery`](projects/gallery) | 미술관 단독 프로젝트 |
 
 <details>
 <summary>개발 기록과 에셋 출처</summary>
 
 - [저장과 구간별 테스트 안내](docs/PlayerShellAndEnding.md) · [물체를 벽 가까이 옮길 때의 동작](docs/controls/held-contact-v2-fix.md) · [이전 버전 실행 및 검증 기록](https://github.com/SJU-Software-Design/Parallax/blob/8a6e291217206e0272746b23b31d0fd5da911fa0/README.md)
+- [이전 Windows 배포본](https://github.com/SJU-Software-Design/Parallax/tree/8b45f3ac24fb89f2ab7a3758ed9934435b0118be/builds/archive) · [제작 도구와 소스 사본](https://github.com/SJU-Software-Design/Parallax/tree/8b45f3ac24fb89f2ab7a3758ed9934435b0118be/archive/work) · [이전 검증 자료](https://github.com/SJU-Software-Design/Parallax/tree/8b45f3ac24fb89f2ab7a3758ed9934435b0118be/artifacts/reports)
 - [공식 로고](docs/Branding.md) · [공통 에셋](projects/all-stages/Assets/Parallax/Shared/ThirdParty/PlayerShellSources) · [미술관](projects/all-stages/Assets/Parallax/Gallery/ThirdParty) · [해변](projects/all-stages/Documentation/ThirdParty) · [일식](projects/all-stages/Assets/Parallax/Eclipse/ThirdParty) · [사막 모래 텍스처](projects/all-stages/Assets/Parallax/Eclipse/Resources/Eclipse/Selected/Ground092A_SOURCE.txt)
 
 </details>

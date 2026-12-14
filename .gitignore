@@ -1,7 +1,5 @@
-/builds/*
-!/builds/archive/
-/artifacts/validation/
-/artifacts/tools/
+/[Bb]uilds/
+/artifacts/
 /.idea/
 /projects/*/Library/
 /projects/*/Temp/
@@ -12,6 +10,3 @@
 /projects/*/Validation/
 __pycache__/
 .DS_Store
-
-# Saved-scene launcher output (capitalized on Windows).
-/Builds/

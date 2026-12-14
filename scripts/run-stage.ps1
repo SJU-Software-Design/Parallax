@@ -4,9 +4,15 @@ param(
     [string]$Stage = 'All',
     [switch]$BuildOnly,
     [switch]$Rebuild,
-    [string]$UnityEditor
+    [string]$UnityEditor,
+    [ValidateSet('Harbor','Castle')]
+    [string]$BeachDemo
 )
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'PlayerFiles.ps1')
+if ($BeachDemo -and ($Stage -ne 'Beach' -or $BuildOnly)) {
+    throw '해변 체험은 -Stage Beach와 함께 사용하고 -BuildOnly는 빼세요.'
+}
 $repoDir = Split-Path -Parent $PSScriptRoot
 $sourceDir = Join-Path $repoDir 'projects\all-stages'
 $buildRoot = Join-Path $repoDir 'Builds\Latest'
@@ -102,13 +108,6 @@ function Copy-BuildInputs {
     Copy-Item -LiteralPath $builderFile -Destination $destination -Force
 }
 
-function Test-PlayerFiles {
-    param([string]$OutputDir)
-    return ((Test-Path -LiteralPath (Join-Path $OutputDir 'Parallax.exe') -PathType Leaf) -and
-        (Test-Path -LiteralPath (Join-Path $OutputDir 'UnityPlayer.dll') -PathType Leaf) -and
-        (Test-Path -LiteralPath (Join-Path $OutputDir 'Parallax_Data\globalgamemanagers') -PathType Leaf))
-}
-
 $lock = $null
 try {
     if ($Stage -eq 'All' -and !$BuildOnly) { throw '전체 빌드는 -Stage All -BuildOnly로 실행하세요.' }
@@ -130,7 +129,7 @@ try {
             try { $state = Get-Content -LiteralPath $statePath -Raw | ConvertFrom-Json } catch { $state = $null }
         }
         if ($Rebuild -or !$state -or $state.fingerprint -ne $fingerprint -or
-            $state.stage -ne $name -or !(Test-PlayerFiles $outputDir)) {
+            $state.stage -ne $name -or !(Test-ParallaxPlayerFiles $outputDir)) {
             $pending += $name
         } else { Write-Host "$($stageNames[$name]): 최신 실행 파일이 준비되어 있습니다." }
     }
@@ -178,7 +177,7 @@ try {
             if (!(Test-Path -LiteralPath $reportFile)) { throw "빌드 결과가 없습니다: $reportFile" }
             $report = Get-Content -LiteralPath $reportFile -Raw | ConvertFrom-Json
             if ($report.result -ne 'Succeeded' -or $report.buildId -ne $buildId -or
-                $report.stage -ne $name -or !(Test-PlayerFiles $outputDir)) {
+                $report.stage -ne $name -or !(Test-ParallaxPlayerFiles $outputDir)) {
                 throw "빌드가 완료되지 않았습니다: $name. 로그: $logFile"
             }
             [ordered]@{ stage=$name; fingerprint=$fingerprint; unity=$version;
@@ -192,9 +191,14 @@ try {
     if (!$BuildOnly) {
         $outputDir = Join-Path $buildRoot $Stage
         Write-Host "$($stageNames[$Stage]) 실행 중..."
-        # The player window is intentionally visible: this CMD is the user's game launcher.
-        Start-Process -FilePath (Join-Path $outputDir 'Parallax.exe') -WorkingDirectory $outputDir |
-            Out-Null
+        $launch = @{
+            FilePath = Join-Path $outputDir 'Parallax.exe'
+            WorkingDirectory = $outputDir
+        }
+        if ($BeachDemo) {
+            $launch.ArgumentList = '-beach-' + $BeachDemo.ToLowerInvariant() + '-demo'
+        }
+        Start-Process @launch | Out-Null
     }
 } catch {
     Write-Host ("실행 준비에 실패했습니다. " + $_.Exception.Message) -ForegroundColor Red

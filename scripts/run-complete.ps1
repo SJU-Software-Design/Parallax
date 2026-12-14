@@ -7,6 +7,7 @@ param(
     [string]$WorkspaceRoot
 )
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'PlayerFiles.ps1')
 if ($BuildOnly -and $Run) { throw 'Choose -BuildOnly or -Run, not both.' }
 $repoDir = [IO.Path]::GetFullPath((Split-Path -Parent $PSScriptRoot))
 $sourceDir = Join-Path $repoDir 'projects\all-stages'
@@ -57,11 +58,6 @@ function Remove-Generated([string]$Path) {
         }
         Remove-Item -LiteralPath $checked -Recurse -Force
     }
-}
-function Test-Player([string]$Folder) {
-    return ((Test-Path -LiteralPath (Join-Path $Folder 'Parallax.exe') -PathType Leaf) -and
-        (Test-Path -LiteralPath (Join-Path $Folder 'UnityPlayer.dll') -PathType Leaf) -and
-        (Test-Path -LiteralPath (Join-Path $Folder 'Parallax_Data\globalgamemanagers') -PathType Leaf))
 }
 function Assert-NoRunningPlayer([string]$Folder) {
     $exe = Join-Path $Folder 'Parallax.exe'
@@ -172,7 +168,7 @@ function Promote-Candidate {
     $null = Assert-Generated $candidate
     $null = Assert-Generated $latest
     $null = Assert-Generated $previous
-    if (!(Test-Player $candidate)) { throw 'Candidate player is incomplete; latest remains unchanged.' }
+    if (!(Test-ParallaxPlayerFiles $candidate)) { throw 'Candidate player is incomplete; latest remains unchanged.' }
     New-Item -ItemType Directory -Path (Split-Path -Parent $latest),(Split-Path -Parent $previous) -Force | Out-Null
     $movedLatest = $false
     try {
@@ -227,7 +223,7 @@ try {
     if (Test-Path -LiteralPath $statePath) {
         try { $state = Get-Content -LiteralPath $statePath -Raw | ConvertFrom-Json } catch { $state = $null }
     }
-    if ($Rebuild -or !$state -or $state.fingerprint -ne $fingerprint -or !(Test-Player $latest)) {
+    if ($Rebuild -or !$state -or $state.fingerprint -ne $fingerprint -or !(Test-ParallaxPlayerFiles $latest)) {
         $editor = Find-Editor
         Assert-NoRunningPlayer $candidate
         Assert-NoRunningPlayer $latest
@@ -262,7 +258,7 @@ try {
         $expectedScenes = @('Assets/Parallax/Shared/Scenes/MainMenu.unity',
             'Assets/Parallax/Tutorial/Scenes/Tutorial.unity','Assets/Parallax/Gallery/Scenes/Gallery.unity',
             'Assets/Parallax/Beach/Scenes/Beach.unity','Assets/Parallax/Eclipse/Scenes/Eclipse.unity')
-        if ($report.result -ne 'Succeeded' -or $report.errors -ne 0 -or !(Test-Player $candidate) -or
+        if ($report.result -ne 'Succeeded' -or $report.errors -ne 0 -or !(Test-ParallaxPlayerFiles $candidate) -or
             $report.unityVersion -ne $requiredUnity -or $report.target -ne 'StandaloneWindows64' -or
             $report.backend -ne 'Mono2x' -or $report.scene -ne $expectedScenes[0] -or
             (@($report.scenes) -join '|') -ne ($expectedScenes -join '|') -or
@@ -287,7 +283,7 @@ try {
     } else { Write-Host 'Source fingerprint matches the existing complete-course player.' }
 } finally { if ($lock) { $lock.Dispose() } }
 if (!$BuildOnly) {
-    if (!(Test-Player $latest)) { throw 'No complete successful player is available to run.' }
+    if (!(Test-ParallaxPlayerFiles $latest)) { throw 'No complete successful player is available to run.' }
     $playerLog = Join-Path $logs ([DateTime]::UtcNow.ToString('yyyyMMddTHHmmssZ') + '-player.log')
     Start-Process -FilePath (Join-Path $latest 'Parallax.exe') -WorkingDirectory $latest -ArgumentList ('-logFile "' + $playerLog + '"') -WindowStyle Normal | Out-Null
     Write-Host "Started at the MainMenu title screen. Player log: $playerLog"

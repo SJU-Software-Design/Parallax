@@ -1,5 +1,7 @@
 # 들고 있는 물체의 막힘·끼임 수정과 저장소 정리
 
+> 이 문서는 이전 버전의 검증 기록입니다. 당시 경로와 명령은 [정리 전 저장소](https://github.com/SJU-Software-Design/Parallax/tree/8b45f3ac24fb89f2ab7a3758ed9934435b0118be)에서 확인할 수 있습니다. 현재 실행 방법은 [게임 안내](../../README.md#소스에서-실행하기)를 참고하세요.
+
 > 후속 작업: 정식 Editor 설치·Windows 재빌드와 실제 Gallery 실행 검사를 완료했다. 최신 실행 경로와 Starship 자동 진행의 남은 범위는 [정식 빌드 기록](../builds/windows-contact-v2.md)을 참고한다. 아래의 Editor 미설치 설명은 최초 검증 당시의 기록이다.
 
 2026-11-01. Unity 6000.3.24f1 / Built-in / Mono. 전체 스테이지와 Gallery 단독판의 실제 코드를 수정했다. 원본 Superliminal의 후속 분석 `Held_Contact_REA_v2.md`와 대조했다.

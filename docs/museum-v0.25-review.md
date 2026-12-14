@@ -1,6 +1,6 @@
 # 미술관 v0.25 실행·검토
 
-저장소 최상위의 `미술관_실행.cmd`로 Gallery와 기존 Library 씬을 함께 빌드합니다. Unity 6000.3.24f1에서 `projects/all-stages`를 열어 Gallery 씬을 실행할 수도 있습니다.
+저장소 루트에서 PowerShell 명령 `.\scripts\run-stage.ps1 -Stage Gallery`로 Gallery와 기존 Library 씬을 함께 빌드합니다. Unity 6000.3.24f1에서 `projects/all-stages`를 열어 Gallery 씬을 실행할 수도 있습니다.
 
 ## 플레이 동작
 

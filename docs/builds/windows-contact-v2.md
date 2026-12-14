@@ -1,12 +1,14 @@
 # 접촉 수정판 — 정식 Windows 빌드
 
+> 이 문서는 이전 버전의 검증 기록입니다. 당시 경로와 명령은 [정리 전 저장소](https://github.com/SJU-Software-Design/Parallax/tree/8b45f3ac24fb89f2ab7a3758ed9934435b0118be)에서 확인할 수 있습니다. 현재 실행 방법은 [게임 안내](../../README.md#소스에서-실행하기)를 참고하세요.
+
 2026-11-01. Unity Hub 3.22.5와 Unity Editor **6000.3.24f1 (4e7b9b5b6244)**, 기본 Windows Mono 지원을 설치했다. 설치 파일은 공식 배포 경로와 유효한 Unity 서명을 확인했다. 계정 로그인·라이선스 활성화는 사용자가 직접 진행했다.
 
 ## 실행
 
-- [Gallery 수정판](../../play-gallery.cmd) 또는 [기존 한글 실행 바로가기](../../추가판_실행.cmd): `builds/windows/gallery/Parallax.exe`.
-- [Starship 수정판](../../play-starship.cmd): `builds/windows/all-stages/Parallax_Unity_v0.13.1_Starship/Parallax.exe`.
-- [이전 Gallery](../../play-archive-gallery.cmd)는 별도 보존했다.
+- [Gallery 수정판](https://github.com/SJU-Software-Design/Parallax/blob/8b45f3ac24fb89f2ab7a3758ed9934435b0118be/play-gallery.cmd) 또는 [기존 한글 실행 바로가기](https://github.com/SJU-Software-Design/Parallax/blob/8b45f3ac24fb89f2ab7a3758ed9934435b0118be/추가판_실행.cmd): `builds/windows/gallery/Parallax.exe`.
+- [Starship 수정판](https://github.com/SJU-Software-Design/Parallax/blob/8b45f3ac24fb89f2ab7a3758ed9934435b0118be/play-starship.cmd): `builds/windows/all-stages/Parallax_Unity_v0.13.1_Starship/Parallax.exe`.
+- [이전 Gallery](https://github.com/SJU-Software-Design/Parallax/blob/8b45f3ac24fb89f2ab7a3758ed9934435b0118be/play-archive-gallery.cmd)는 별도 보존했다.
 
 두 새 실행본은 DLL만 교체한 파일이 아니다. 현재 소스로 씬과 셰이더를 재생성하고 정식 BuildPipeline으로 만들었다. 두 빌드 모두 결과는 Succeeded, Errors 0, Warnings 0이다. 배포할 때는 각 exe가 들어 있는 폴더 전체를 복사한다.
 

@@ -1,5 +1,7 @@
 # 작은 물체 놓기 및 보유 거리 제한 검토 — v3
 
+> 이 문서는 이전 버전의 검증 기록입니다. 당시 경로와 명령은 [정리 전 저장소](https://github.com/SJU-Software-Design/Parallax/tree/8b45f3ac24fb89f2ab7a3758ed9934435b0118be)에서 확인할 수 있습니다. 현재 실행 방법은 [게임 안내](../../README.md#소스에서-실행하기)를 참고하세요.
+
 2026-11-01. 사용자 플레이 캡처 3장과 Gallery 소스·실제 Unity 검사를 대조했다.
 
 ## 작은 물체를 놓지 못했던 이유와 수정
@@ -39,6 +41,6 @@
 
 정식 Editor의 새 회귀에서 작은 물체 놓기와 열린 통로 너머 먼 벽 배치를 실패→통과로 확인했다. 두 프로젝트의 전체 조작·물리 묶음도 통과했다. 별도 Gallery v3를 정식 Unity6000.3.24f1에서 재빌드하고 실제 Windows/GPU 실행 검사를 통과했다. 로그는 `artifacts/validation/editor-build/contact-v3-*.log` 및 `gallery-v3-*.log`에 있다.
 
-[Gallery v3 실행](../../play-gallery-v3.cmd). 실제 파일은 `builds/windows/gallery-v3/Parallax.exe`다. `play-gallery.cmd`와 `추가판_실행.cmd`도 v3로 연결했다. 기존에 실행 중이던 v2 프로세스의 코드는 바뀌지 않으므로, v3를 별도로 실행해야 한다. 다른 맵은 소스의 작은 물체 놓기 처리를 수정했으며 해당 실행본의 재빌드는 별도다.
+[Gallery v3 실행](https://github.com/SJU-Software-Design/Parallax/blob/8b45f3ac24fb89f2ab7a3758ed9934435b0118be/play-gallery-v3.cmd). 실제 파일은 `builds/windows/gallery-v3/Parallax.exe`다. `play-gallery.cmd`와 `추가판_실행.cmd`도 v3로 연결했다. 기존에 실행 중이던 v2 프로세스의 코드는 바뀌지 않으므로, v3를 별도로 실행해야 한다. 다른 맵은 소스의 작은 물체 놓기 처리를 수정했으며 해당 실행본의 재빌드는 별도다.
 
 재빌드 시 `GalleryPlatformBuild.BuildWindows`의 `-parallaxBuildOutput`에 `builds/windows/gallery-v3/Parallax.exe` 절대 경로를 지정한다. 루트의 일반 build-windows 스크립트 기본 출력은 기존 `builds/windows/gallery`이므로 버전별 실행 경로를 확인한다.
