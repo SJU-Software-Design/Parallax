@@ -34,6 +34,8 @@ namespace ShadeLink
         public bool Grounded { get; private set; }
         public bool Mantling { get; private set; }
         public bool SmoothKeyboardInput { get; set; } = true;
+        public float FallGravity { get; set; } = Gravity;
+        public float FallTerminalSpeed { get; set; } = TerminalSpeed;
         public System.Func<Collider, bool> GroundFilter { get; set; }
         public System.Func<Collider, float> MantleReachFor { get; set; }
         public float VerticalVelocity
@@ -156,9 +158,11 @@ namespace ShadeLink
                 }
                 else holdRemaining = 0;
                 float gravityTime = dt - cancelled;
-                verticalMove = verticalVelocity * dt - .5f * Gravity * gravityTime * gravityTime;
-                float nextVertical = Mathf.Max(-TerminalSpeed, verticalVelocity - Gravity * gravityTime);
-                if (verticalVelocity <= -TerminalSpeed) verticalMove = -TerminalSpeed * dt;
+                float gravity = verticalVelocity < 0 ? Mathf.Max(0, FallGravity) : Gravity;
+                float terminalSpeed = Mathf.Max(0, FallTerminalSpeed);
+                verticalMove = verticalVelocity * dt - .5f * gravity * gravityTime * gravityTime;
+                float nextVertical = Mathf.Max(-terminalSpeed, verticalVelocity - gravity * gravityTime);
+                if (verticalVelocity <= -terminalSpeed) verticalMove = -terminalSpeed * dt;
                 verticalVelocity = nextVertical;
             }
 
