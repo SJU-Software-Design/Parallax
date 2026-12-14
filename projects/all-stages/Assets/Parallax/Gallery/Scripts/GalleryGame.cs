@@ -38,7 +38,6 @@ namespace ShadeLink.Gallery
         public int checkpoint, respawns, grabs, drops;
         public string notice, invalidReason;
         public float noticeUntil;
-        public PlacementLesson lesson;
         public GalleryOrcusExit orcusExit;
         public GalleryStageTransition stageTransition;
         public GalleryMuseumShadowCourse shadowCourse;
@@ -151,7 +150,6 @@ namespace ShadeLink.Gallery
             }
             if(orcusExit!=null)orcusExit.Entered+=BeginOrcusTransition;
             gameObject.AddComponent<GalleryHud>().game=this;
-            lesson=gameObject.AddComponent<PlacementLesson>();lesson.Configure(font,()=>active&&!won&&(!conceptLayout||checkpoint==0),()=>held==null?null:held.placement,()=>player.feet,()=>drops,()=>safe,GalleryLighting.ToSun);
             Cursor.visible=true;Cursor.lockState=CursorLockMode.None;
             Time.timeScale=0;
             if (ShadeLink.Tutorial.TutorialMuseumElevatorFlow.ArrivalPending)
@@ -224,7 +222,7 @@ namespace ShadeLink.Gallery
         {
             if(held!=null)Cancel(true);foreach(var p in props)p.Restore();
             adjustingMirror=false;if(mirror!=null)mirror.Restore();if(lightGate!=null)lightGate.Restore();
-            checkpoint=respawns=grabs=drops=0;elapsed=exposure=sunExposureTime=0;won=visitedUpper=false;lesson?.Restart();
+            checkpoint=respawns=grabs=drops=0;elapsed=exposure=sunExposureTime=0;won=visitedUpper=false;
             orcusExit?.ResetEntrance();
             orcusExit?.cathedralActivation?.ResetToRest();
             PlacePlayer(SpawnPoints[0]);yaw=0;pitch=-.08f;lighting.Synchronize();SyncView();
@@ -686,7 +684,6 @@ namespace ShadeLink.Gallery
             nikeLight?.SyncPose();UpdateExposure(dt);
             shadowCourse?.Tick(dt);bottleBalance?.Tick(dt);portraitGate?.Tick(dt);
             portraitGate?.RecordPassage(movementStart,player.feet,dt,PhysicalRouteOpen);
-            lesson.Tick(dt);
             if(player.feet.z>36&&player.feet.z<41&&player.feet.y>1.9f)visitedUpper=true;
             float progressionZ=bottleBalance!=null?GalleryBottleBalanceCourse.LegacyZ(player.feet.z):player.feet.z;
             int next=conceptLayout?(progressionZ>44?3:progressionZ>29?2:progressionZ>14?1:0):player.feet.z>42.6f&&visitedUpper?3:player.feet.z>28?2:player.feet.z>15?1:0;

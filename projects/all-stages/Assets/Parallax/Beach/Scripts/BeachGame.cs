@@ -41,7 +41,6 @@ namespace ShadeLink.Beach
         public string notice, invalidReason;
         public float noticeUntil;
         public event Action<string> UiNoticeIssued;
-        public PlacementLesson lesson;
         public Vector3 GrabLocalPoint => Interaction.GrabLocalPoint;
         public Vector3 HeldDirection => Interaction.HeldDirection;
         readonly List<Vector3> placementSamples=new List<Vector3>();
@@ -85,7 +84,6 @@ namespace ShadeLink.Beach
             Audio=BeachAudio.Install(this);
             lighting.Rebuild();SyncView();
             gameObject.AddComponent<BeachHud>().game=this;
-            lesson=gameObject.AddComponent<PlacementLesson>();lesson.Configure(font,()=>active&&!won&&(counterweightFinale==null||checkpoint!=3),()=>held==null?null:held.placement,()=>player.feet,()=>drops,()=>safe,BeachLighting.ToSun);
             foreach(var prop in props){var floatingProp=prop;prop.placement.WaterSupport=()=>BeachWater.Supports(floatingProp);}
             gameObject.AddComponent<BeachPlacementPreview>().game=this;
             gameObject.AddComponent<GlassTrial.BeachGlassHud>();
@@ -126,7 +124,7 @@ namespace ShadeLink.Beach
             adjustingMirror=false;if(lightGate!=null)lightGate.Restore();if(waterGate!=null)waterGate.Restore();castleRest=false;
             if(shadowHarbor!=null)shadowHarbor.Restore();
             if(castleRoute!=null)castleRoute.Restore();
-            checkpoint=respawns=grabs=drops=0;elapsed=exposure=0;won=visitedUpper=endingMenuVisible=false;lesson?.Restart();
+            checkpoint=respawns=grabs=drops=0;elapsed=exposure=0;won=visitedUpper=endingMenuVisible=false;
             PlacePlayer(BeachWorld.Checkpoints[0]);yaw=0;pitch=-.08f;lighting.Synchronize();SyncView();Audio?.ResetAudio();
         }
         public void ResetZone()
@@ -531,7 +529,6 @@ namespace ShadeLink.Beach
             if(boat!=null)boat.Tick(dt);
             SyncView();if(automated&&held!=null)AdvanceHeld(dt);
             UpdateExposure(dt);
-            lesson.Tick(dt);
             int next=player.feet.z>73&&waterGate.unlocked?3:player.feet.z>48?2:player.feet.z>24&&lightGate.unlocked?1:0;
             if(next>checkpoint&&safe&&player.grounded){checkpoint=next;Tell("0"+(checkpoint+1)+" 구역 저장 · R 구역 재시도",6);}
             if(castleRoute!=null)castleRoute.Tick(dt);

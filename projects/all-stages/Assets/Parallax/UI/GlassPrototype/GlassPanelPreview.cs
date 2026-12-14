@@ -78,23 +78,14 @@ namespace GlassTrial
         }
         public static void EnsureInstalled(GalleryGame game)
         {
-            if (game != null)
-            {
-                var lessonNotice = game.GetComponent<GlassLessonNotice>();
-                if (lessonNotice != null)
-                {
-                    lessonNotice.enabled = false;
-                    if (game.lesson != null) game.lesson.SuppressDefaultHud = false;
-                    UnityEngine.Object.Destroy(lessonNotice);
-                }
-            }
-            if (game != null && game.GetComponent<GlassPanelPreview>() == null)
+            if (game == null) return;
+            if (game.GetComponent<GlassPanelPreview>() == null)
                 game.gameObject.AddComponent<GlassPanelPreview>();
-            if (game != null && game.GetComponent<GlassExposureGauge>() == null)
+            if (game.GetComponent<GlassExposureGauge>() == null)
                 game.gameObject.AddComponent<GlassExposureGauge>();
-            if (game != null && game.GetComponent<GlassStageNotice>() == null)
+            if (game.GetComponent<GlassStageNotice>() == null)
                 game.gameObject.AddComponent<GlassStageNotice>();
-            if (game != null && game.GetComponent<GlassHoverPrompt>() == null)
+            if (game.GetComponent<GlassHoverPrompt>() == null)
                 game.gameObject.AddComponent<GlassHoverPrompt>();
         }
         IEnumerator Start()

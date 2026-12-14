@@ -11110,7 +11110,6 @@ MonoBehaviour:
   notice:
   invalidReason:
   noticeUntil: 0
-  lesson: {fileID: 0}
   orcusExit: {fileID: 643683536}
   stageTransition: {fileID: 0}
   shadowCourse: {fileID: 1298145992}

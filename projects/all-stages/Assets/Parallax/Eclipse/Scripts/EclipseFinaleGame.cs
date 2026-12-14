@@ -162,7 +162,7 @@ namespace ShadeLink.Eclipse
             exitSign.localScale = Vector3.one * .72f;
             ExitFalling = false; exitFallVelocity = 0;
             world.SetMoonColliders(true); world.SetSignColliders(true);
-            world.SetEnding(false); world.SetLight(0, false);
+            world.SetLight(0, false);
             Teleport(Spawn); PlayerControls.ConfigureCamera(view);
             FrameOpeningSun();
             started = play; paused = !play; SetCursor(play);

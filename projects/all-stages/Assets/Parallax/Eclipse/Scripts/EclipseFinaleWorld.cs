@@ -12,7 +12,6 @@ namespace ShadeLink.Eclipse
         public const float DoorX = .60f, DoorWidth = .20f, DoorHeight = .90f, DoorBottom = .035f;
         EclipseFinaleGame game;
         Light sunlight;
-        Transform corridor;
         Renderer moonRenderer;
         SphereCollider moonCollider;
         readonly List<Collider> signColliders = new List<Collider>();
@@ -134,7 +133,7 @@ namespace ShadeLink.Eclipse
             if(selectedExit.SourceVisual!=null)selectedExit.SourceVisual.gameObject.SetActive(false);
             foreach(var renderer in game.exitSign.GetComponentsInChildren<Renderer>(true))
                 if(selectedExit.SourceVisual==null||!renderer.transform.IsChildOf(selectedExit.SourceVisual))renderer.enabled=true;
-            BuildCorridor(); BuildAudio();
+            BuildAudio();
         }
 
         void BuildShelter()
@@ -383,17 +382,6 @@ namespace ShadeLink.Eclipse
             renderer.shadowCastingMode=ShadowCastingMode.Off;renderer.receiveShadows=false;
             CoronaRenderer=renderer;CoronaRimRadius=EclipseFinaleGame.SunRadius*1.04f;
         }
-        Mesh Annulus(float inner, float outer)
-        {
-            int segments = 128; var vertices = new Vector3[(segments+1)*2]; var triangles = new int[segments*6];
-            for (int i=0;i<=segments;i++)
-            {
-                float a=i*EclipseMath.PI*2/segments; Vector3 p=new Vector3(Mathf.Cos(a),Mathf.Sin(a),0);
-                vertices[i*2]=p*inner;vertices[i*2+1]=p*outer;
-                if(i==segments)continue;int k=i*6;triangles[k]=i*2;triangles[k+1]=i*2+1;triangles[k+2]=i*2+2;triangles[k+3]=i*2+1;triangles[k+4]=i*2+3;triangles[k+5]=i*2+2;
-            }
-            var mesh=new Mesh{name="Solar corona ring"};mesh.vertices=vertices;mesh.triangles=triangles;mesh.RecalculateNormals();return mesh;
-        }
         void BuildStars()
         {
             var random = new System.Random(58423);
@@ -506,22 +494,6 @@ namespace ShadeLink.Eclipse
         {var obj=Box(name,position,scale,boardMat,game.exitSign);signColliders.Add(obj.GetComponent<Collider>());}
         void Stroke(string name,float x,float y,float width,float height,float angle=0)
         {var obj=Box(name,new Vector3(x,y,-.12f),new Vector3(width,height,.014f),glyphMat,game.exitSign,false);obj.transform.localRotation=Quaternion.Euler(0,0,angle);}
-        void BuildCorridor()
-        {
-            corridor=new GameObject("Final black corridor and open airlock").transform;corridor.SetParent(transform);corridor.position=new Vector3(0,-70,0);
-            var dark=Material("Corridor black",new Color(.012f,.018f,.024f));var voidMat=Material("Absolute black",new Color(.001f,.002f,.004f),true);
-            var line=Material("Dim green floor guides",new Color(.035f,.18f,.12f),true);
-            Box("Corridor floor",new Vector3(0,-.15f,12),new Vector3(3.4f,.3f,28),dark,corridor);
-            Box("Corridor ceiling",new Vector3(0,3.2f,11),new Vector3(3.6f,.25f,26),voidMat,corridor);
-            foreach(float x in new[]{-1.75f,1.75f})
-            {
-                Box("Corridor wall",new Vector3(x,1.55f,11),new Vector3(.25f,3.3f,26),voidMat,corridor);
-                Box("Guide toward space",new Vector3(x*.78f,.018f,12),new Vector3(.025f,.015f,24),line,corridor,false);
-            }
-            Box("Airlock outer collar",new Vector3(0,3.4f,23),new Vector3(5,.45f,2),dark,corridor);
-            foreach(float x in new[]{-2.35f,2.35f})Box("Airlock outside edge",new Vector3(x,1.35f,23),new Vector3(.4f,3.8f,2),dark,corridor);
-            corridor.gameObject.SetActive(false);
-        }
         void BuildAudio()
         {
             const int rate=22050;float[] samples=new float[rate*6];
@@ -544,7 +516,6 @@ namespace ShadeLink.Eclipse
         public void SetMoonShadow(bool value)
         {moonRenderer.shadowCastingMode=value?ShadowCastingMode.On:ShadowCastingMode.Off;}
         public void SetSignColliders(bool value){foreach(var c in signColliders)c.enabled=value;}
-        public void SetEnding(bool value){corridor.gameObject.SetActive(value);}
         void UpdateCoronaPresentation(bool totality)
         {
             // A solved eclipse is an authored totality presentation. The accepted

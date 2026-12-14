@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace ShadeLink.Tutorial
 {
-    // This is the live drawing data, also readable by capture-free validation.
+    // Exposure and layout data for capture-free validation.
     public readonly struct TutorialSunlightGaugeSnapshot
     {
         public readonly bool Visible, Safe;
@@ -43,28 +43,6 @@ namespace ShadeLink.Tutorial
                 !(MuseumElevator != null && MuseumElevator.ContainsPlayer && !paused);
             bool safe = !visible || SunlightSafe(Controller.transform.position);
             return new TutorialSunlightGaugeSnapshot(visible, safe, Mathf.Clamp01(sunlightExposure), panel, label, track, fontSize);
-        }
-
-        void DrawSunlightGauge(float width, float height)
-        {
-            var gauge = GetSunlightExposureGauge(width, height);
-            if (!gauge.Visible) return;
-            Color previous = GUI.color;
-            GUI.color = new Color(.035f, .065f, .08f, .9f);
-            GUI.DrawTexture(gauge.Panel, Texture2D.whiteTexture);
-            GUI.color = new Color(.14f, .22f, .25f);
-            GUI.DrawTexture(gauge.Track, Texture2D.whiteTexture);
-            GUI.color = gauge.Safe ? Mint : new Color(1f, .56f, .25f);
-            if (gauge.Fill.width > 0) GUI.DrawTexture(gauge.Fill, Texture2D.whiteTexture);
-            GUI.color = Color.white;
-            var label = new GUIStyle(GUI.skin.label)
-            {
-                font = font, fontSize = gauge.FontSize,
-                alignment = TextAnchor.MiddleLeft, wordWrap = false
-            };
-            label.normal.textColor = Color.white;
-            GUI.Label(gauge.Label, gauge.Status, label);
-            GUI.color = previous;
         }
     }
 }

@@ -34,7 +34,6 @@ namespace ShadeLink.Starship
         public int checkpoint, respawns, grabs, drops;
         public string notice, invalidReason;
         public float noticeUntil;
-        public PlacementLesson lesson;
         public Vector3 GrabLocalPoint => Interaction.GrabLocalPoint;
         public Vector3 HeldDirection => Interaction.HeldDirection;
         PlayerMovementAudio movementAudio;
@@ -59,8 +58,6 @@ namespace ShadeLink.Starship
             foreach(var prop in props)prop.placement.ResetPlaced();
             yaw=StarshipWorld.Yaws[0]*Mathf.Deg2Rad;lighting.Rebuild();SyncView();
             gameObject.AddComponent<StarshipHud>().game=this;
-            lesson=gameObject.AddComponent<PlacementLesson>();
-            lesson.Configure(font,()=>active&&!won&&ending.phase==StarshipEnding.Phase.None,()=>held==null?null:held.placement,()=>player.feet,()=>drops,()=>safe,StarshipLighting.ToSun);
             foreach(var prop in props){var floatingProp=prop;prop.placement.WaterSupport=()=>StarshipWater.Supports(floatingProp);}
             gameObject.AddComponent<StarshipPlacementPreview>().game=this;
             gameObject.AddComponent<StarshipAmbience>().game=this;
@@ -89,7 +86,7 @@ namespace ShadeLink.Starship
         {
             if(held!=null)Cancel(true);foreach(var p in props)p.Restore();
             adjustingMirror=false;if(lightGate!=null)lightGate.Restore();if(waterGate!=null)waterGate.Restore();castleRest=false;
-            ending.Restore();StarshipHold.Clear(this);checkpoint=respawns=grabs=drops=0;elapsed=exposure=0;won=visitedUpper=false;lesson?.Restart();
+            ending.Restore();StarshipHold.Clear(this);checkpoint=respawns=grabs=drops=0;elapsed=exposure=0;won=visitedUpper=false;
             PlacePlayer(StarshipWorld.Checkpoints[0]);yaw=StarshipWorld.Yaws[0]*Mathf.Deg2Rad;pitch=-.08f;lighting.Synchronize();SyncView();
         }
         public void ResetZone()
@@ -283,7 +280,6 @@ namespace ShadeLink.Starship
             player.feet=controller.transform.position;player.grounded=motor.Grounded;
             SyncView();if(automated&&held!=null)AdvanceHeld(dt);
             if(ending.phase==StarshipEnding.Phase.None)UpdateExposure(dt);else{safe=true;exposure=0;}
-            lesson.Tick(dt);
             ending.Tick(dt);
             if(ending.phase==StarshipEnding.Phase.None)
             {

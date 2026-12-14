@@ -45937,7 +45937,6 @@ MonoBehaviour:
   notice: 
   invalidReason: 
   noticeUntil: 0
-  lesson: {fileID: 0}
 --- !u!4 &2147113628
 Transform:
   m_ObjectHideFlags: 0

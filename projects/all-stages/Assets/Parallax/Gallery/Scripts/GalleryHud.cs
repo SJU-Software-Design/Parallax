@@ -42,58 +42,6 @@ namespace ShadeLink.Gallery
             }
         }
         void Panel(Rect rect,Color color){GUI.color=color;GUI.DrawTexture(rect,Texture2D.whiteTexture);GUI.color=Color.white;}
-        void Line(Vector2 a,Vector2 b,Color color,float width=2)
-        {
-            Matrix4x4 previous=GUI.matrix;
-            GUIUtility.RotateAroundPivot(Mathf.Atan2(b.y-a.y,b.x-a.x)*Mathf.Rad2Deg,a);
-            Panel(new Rect(a.x,a.y-width*.5f,Vector2.Distance(a,b),width),color);
-            GUI.matrix=previous;
-        }
-        void BottleSizeComparison(Rect area,float size,bool contained)
-        {
-            GUI.BeginGroup(area);
-            GUI.Label(new Rect(0,0,area.width,24),"실제 크기 비교",small);
-            // A fixed drawing scale is essential here. Fitting each new size to
-            // the panel would repeat the screen-size illusion of perspective.
-            Vector2 origin=new Vector2(85,86);
-            float[] x={-.62f,-.49f,-.22f,.10f,.39f,.60f,.78f,.96f,1.05f};
-            float[] r={0,.379f,.580f,.612f,.482f,.285f,.215f,.215f,.236f};
-            float shown=Mathf.Min(size,3.4f);
-            for(int pass=0;pass<2;pass++)
-            {
-                float scale=pass==0?1:shown;
-                Color color=pass==0?new Color(.75f,.77f,.76f,.6f):mint;
-                for(int side=-1;side<=1;side+=2)
-                    for(int i=1;i<x.Length;i++)
-                        Line(origin+new Vector2(x[i-1],side*r[i-1])*25*scale,
-                            origin+new Vector2(x[i],side*r[i])*25*scale,color,pass==0?1:2);
-            }
-            if(contained)
-            {
-                Vector2 centre=origin+new Vector2(-.05f*shown,Mathf.Max(0,.55f*shown-.30f))*25;
-                // The book uses the same fixed drawing scale at every bottle
-                // size, matching the independent physical contents.
-                Color bronze=new Color(1,.71f,.22f);
-                Vector2 topLeft=centre+new Vector2(-7,-3);
-                Vector2 topRight=centre+new Vector2(7,-3);
-                Vector2 bottomLeft=centre+new Vector2(-7,3);
-                Vector2 bottomRight=centre+new Vector2(7,3);
-                Line(topLeft,topRight,bronze,1.5f);
-                Line(topRight,bottomRight,bronze,1.5f);
-                Line(bottomRight,bottomLeft,bronze,1.5f);
-                Line(bottomLeft,topLeft,bronze,2);
-                Line(centre+new Vector2(-5,0),centre+new Vector2(6,0),paper,1);
-            }
-            GUI.Label(new Rect(0,151,area.width,40),size>3.4f?"도식 최대 ×3.4":"회색: 처음 · 초록: 현재",small);
-            GUI.EndGroup();
-        }
-        static string ControlGuide() => PlayerControls.BindingLabel(PlayerControls.Action.Forward)+"/"+
-            PlayerControls.BindingLabel(PlayerControls.Action.Left)+"/"+PlayerControls.BindingLabel(PlayerControls.Action.Backward)+"/"+
-            PlayerControls.BindingLabel(PlayerControls.Action.Right)+" 이동 · "+
-            PlayerControls.BindingLabel(PlayerControls.Action.Jump)+" 점프 · "+PlayerControls.BindingLabel(PlayerControls.Action.Grab)+
-            " 전시물 잡기/놓기 · "+PlayerControls.BindingLabel(PlayerControls.Action.Reset)+" 구역 초기화 · Shift+"+
-            PlayerControls.BindingLabel(PlayerControls.Action.Reset)+" 처음부터 · "+
-            PlayerControls.BindingLabel(PlayerControls.Action.Hints)+" 힌트 · Esc 메뉴";
         void OnGUI()
         {
             if (ShadeLink.Tutorial.TutorialMuseumElevatorFlow.ArrivalPending || (game != null && game.ElevatorArrival && game.active)) return;

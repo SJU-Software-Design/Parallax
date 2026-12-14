@@ -160,39 +160,6 @@ namespace ShadeLink.Beach
                 at + Vector3.up * .54f, new Vector3(.065f, .075f, .065f), stripe, false, false);
         }
 
-        static void FlowerBed(Transform parent, Vector3 at, Material sand, Material grass,
-            Material petals, Material centers)
-        {
-            Primitive("Festival flower bed", PrimitiveType.Cube, parent,
-                at + Vector3.up * .10f, new Vector3(.85f, .20f, 1.65f), sand, false, false);
-            for (int i = 0; i < 3; i++)
-            {
-                var center = at + new Vector3(i % 2 == 0 ? -.16f : .16f, .21f, -.48f + i * .48f);
-                Grass(parent, center, grass);
-                Primitive("Beach flower petals", PrimitiveType.Sphere, parent,
-                    center + Vector3.up * .34f, new Vector3(.22f, .10f, .22f), petals, false, false);
-                Primitive("Beach flower center", PrimitiveType.Sphere, parent,
-                    center + Vector3.up * .395f, new Vector3(.085f, .035f, .085f), centers, false, false);
-            }
-        }
-
-        static void Bunting(Transform parent, Vector3 at, float width,
-            Material timber, Material first, Material second, Material third)
-        {
-            foreach (float side in new[] { -1f, 1f })
-                Primitive("Festival flag pole", PrimitiveType.Cylinder, parent,
-                    at + new Vector3(side * width * .5f, 1.2f, 0), new Vector3(.075f, 1.2f, .075f), timber, true);
-            Primitive("Festival flag cord", PrimitiveType.Cube, parent,
-                at + Vector3.up * 2.32f, new Vector3(width, .018f, .018f), timber, false, false);
-            for (int i = 0; i < 7; i++)
-            {
-                var flag = Primitive("Colorful festival pennant", PrimitiveType.Cube, parent,
-                    at + new Vector3(-width * .40f + i * width * .80f / 6, 2.15f, 0),
-                    new Vector3(.23f, .30f, .025f), i % 3 == 0 ? first : i % 3 == 1 ? second : third, false, false);
-                flag.transform.localRotation = Quaternion.Euler(0, 0, i % 2 == 0 ? -9 : 9);
-            }
-        }
-
         static void BeachActivity(Transform root, Func<string, GameObject> assets,
             Material timber, Material canvas, Material coral, Material navy, Material grass)
         {
@@ -276,63 +243,6 @@ namespace ShadeLink.Beach
             foreach (float x in new[] { -12.1f, -9.3f })
                 Primitive("Receiving cove paint mark", PrimitiveType.Cube, arrival,
                     new Vector3(x, .086f, 67.9f), new Vector3(.14f, .008f, .55f), gold, false, false);
-        }
-
-        static void CastleFestival(Transform root, Func<string, GameObject> assets,
-            Material sand, Material timber, Material canvas, Material coral, Material navy,
-            Material grass, Material gold, Material blue)
-        {
-            var exhibition = Cluster(root, "04 / sand sculpture festival and shell garden");
-            // Side exhibitions frame the real castle. The approach terraces and
-            // every castle climbing ledge at z90..101 keep their original space.
-            var stall = Cluster(exhibition, "Open sand sculpture festival stall");
-            const float oldRoofHeight=2.48f,newRoofHeight=4.5f,postBottom=-.15f;
-            Vector3 roofLift=BeachLighting.ToSun*((newRoofHeight-oldRoofHeight)/BeachLighting.ToSun.y);
-            foreach (float x in new[] { -12.55f, -9.65f })
-                foreach (float z in new[] { 78.85f, 81.35f })
-                    Primitive("Festival stall timber post", PrimitiveType.Cylinder, stall,
-                        new Vector3(x+roofLift.x,(postBottom+newRoofHeight)*.5f,z+roofLift.z),
-                        new Vector3(.09f,(newRoofHeight-postBottom)*.5f,.09f),timber,true);
-            Primitive("Festival stall canvas roof", PrimitiveType.Cube, stall,
-                new Vector3(-11.1f,2.48f,80.1f)+roofLift,new Vector3(3.2f,.12f,2.8f),canvas,true);
-            for (int i = 0; i < 5; i++)
-                Primitive("Festival awning stripe", PrimitiveType.Cube, stall,
-                    new Vector3(-12.36f+i*.63f,2.547f,80.1f)+roofLift,new Vector3(.25f,.014f,2.8f),coral,false,false);
-            Primitive("Festival stall counter", PrimitiveType.Cube, stall,
-                new Vector3(-11.1f, .48f, 78.9f), new Vector3(2.65f, .96f, .62f), timber, true);
-            Model("sandcastle", "Festival counter display sculpture", stall, assets,
-                new Vector3(-11.55f, .965f, 78.9f), .34f, -12, false);
-            Model("volleyball", "Round painted festival display", stall, assets,
-                new Vector3(-10.35f, .965f, 78.9f), .9f, 0, false);
-            Sign(exhibition, new Vector3(-10.6f, .02f, 82.15f), 0,
-                "SAND FEST\n모래 조각 축제", timber, canvas, new Color(.06f, .24f, .29f));
-            Bunting(exhibition, new Vector3(-11.1f, .02f, 83.7f), 2.6f, timber, coral, canvas, blue);
-            foreach (var at in new[] { new Vector3(-11.7f, 0, 85.15f), new Vector3(-10.35f, 0, 87.6f) })
-            {
-                Primitive("Sand sculpture display plinth", PrimitiveType.Cylinder, exhibition,
-                    at + Vector3.up * .09f, new Vector3(1.85f, .09f, 1.85f), sand, true);
-                Model("sandcastle", "Beach festival miniature castle", exhibition, assets,
-                    at + Vector3.up * .18f, at.z < 86 ? .9f : .7f, at.z < 86 ? 18 : -24, true);
-            }
-            FlowerBed(exhibition, new Vector3(-12.6f, .02f, 87.6f), sand, grass, coral, gold);
-            FlowerBed(exhibition, new Vector3(-9.8f, .02f, 84.6f), sand, grass, canvas, gold);
-
-            var viewing = Cluster(root, "04 / castle viewing picnic and flowers");
-            Bunting(viewing, new Vector3(11.85f, .02f, 78.25f), 2.05f, timber, blue, coral, canvas);
-            Model("chair", "Castle viewing chair one", viewing, assets,
-                new Vector3(11.8f, .02f, 79.6f), 1.1f, -95, true);
-            Model("umbrella", "Castle viewing parasol", viewing, assets,
-                new Vector3(12f, .02f, 82f), .8f, -18, true);
-            Model("chair", "Castle viewing chair two", viewing, assets,
-                new Vector3(11.7f, .02f, 83f), 1.15f, -105, true);
-            Model("mat", "Castle viewing striped towel", viewing, assets,
-                new Vector3(11.85f, .025f, 84.8f), .75f, 70, false);
-            Model("cooler", "Castle festival picnic cooler", viewing, assets,
-                new Vector3(12.1f, .02f, 80.7f), .85f, 15, true);
-            Model("sandcastle", "Garden sand sculpture", viewing, assets,
-                new Vector3(11.85f, .02f, 87.1f), .85f, -8, true);
-            FlowerBed(viewing, new Vector3(11.1f, .02f, 85.75f), sand, grass, coral, gold);
-            FlowerBed(viewing, new Vector3(12.6f, .02f, 88.1f), sand, grass, canvas, gold);
         }
 
         static void GardenPlanting(Transform root, Material timber, Material grass,

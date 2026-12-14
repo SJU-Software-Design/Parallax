@@ -1,7 +1,6 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.IO;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using ShadeLink;
@@ -37,7 +36,7 @@ public partial class ParallaxGameShell : MonoBehaviour
     int selectedMenu, dialogSelection;
     int successfulUiRepaints; bool menuRepaintLogged;
     Vector2 lastRawPointer = new Vector2(-1000, -1000);
-    string notification = "", validationPath;
+    string notification = "";
     IntroFrame intro;
 
     [Serializable]
@@ -45,15 +44,6 @@ public partial class ParallaxGameShell : MonoBehaviour
     {
         public float logo, title, background, menu;
         public string phase;
-    }
-    [Serializable]
-    sealed class ValidationReport
-    {
-        public bool passed, gameConnected;
-        public string version, unityVersion, activeScene, scope;
-        public int captureCount, checks, audioSources;
-        public string[] errors, soundDispatch;
-        public float[] clipLengths;
     }
     public Vector2 Pointer
     {
@@ -99,9 +89,9 @@ public partial class ParallaxGameShell : MonoBehaviour
         Cursor.visible = true;
         Cursor.lockState = CursorLockMode.None;
         string[] args = Environment.GetCommandLineArgs();
-        int check = Array.IndexOf(args, "-preview-validate");
-        validationMode = check >= 0 || Array.IndexOf(args, "-player-shell-validate") >= 0 || Array.IndexOf(args, "-eclipse-ending-validate") >= 0;
-        validationPath = check >= 0 && check + 1 < args.Length ? args[check + 1] : null;
+        validationMode = Array.IndexOf(args, "-preview-validate") >= 0 ||
+            Array.IndexOf(args, "-player-shell-validate") >= 0 ||
+            Array.IndexOf(args, "-eclipse-ending-validate") >= 0;
         ApplyMenuPointer();
         background = Resources.Load<Texture2D>("Preview/Background");
         schoolLogo = Resources.Load<Texture2D>("Preview/SchoolLogo");
@@ -130,10 +120,6 @@ public partial class ParallaxGameShell : MonoBehaviour
         startAt = Now;
         intro = EvaluateIntro(0);
         Debug.Log("PARALLAX_START_PREVIEW_READY version=" + PreviewVersion + " gameConnected=true capture=false");
-    }
-    void Start()
-    {
-        // Standalone-preview checks are not dispatched by the connected player.
     }
     AudioSource CreateAudio(string sourceName, bool loop)
     {
@@ -615,68 +601,5 @@ public partial class ParallaxGameShell : MonoBehaviour
         if (brushPanel != null) Destroy(brushPanel);
         if (circleTexture != null) Destroy(circleTexture);
         if (menuPointer != null) Destroy(menuPointer);
-    }
-    IEnumerator ValidatePreview()
-    {
-        yield return null;
-        var errors = new List<string>();
-        int checks = 0;
-        Action<string, bool> check = (name, pass) => { checks++; if (!pass) errors.Add(name); };
-        check("Original background loaded", background != null && background.width == 1672 && background.height == 941);
-        check("Official school logo loaded", schoolLogo != null && schoolLogo.width > 100);
-        check("Full fonts loaded", bodyFont != null && titleFont != null);
-        string sample = "세종대학교 SW기초설계 프로젝트3조Parallax게임 시작하기이어환경설정나가기전체음량효과환경조작편의기능";
-        foreach (char c in sample)
-        { if (!char.IsWhiteSpace(c)) check("Body font glyph U+" + ((int)c).ToString("X4"), bodyFont != null && bodyFont.HasCharacter(c)); }
-        AudioClip[] clips = { switchClip, startupClip, humClip, rattleClip, crackleClip, confirmClip, backClip, deniedClip };
-        float[] lengths = new float[clips.Length];
-        for (int i = 0; i < clips.Length; i++)
-        {
-            check("Audio clip " + i + " loaded", clips[i] != null && clips[i].length > .01f && clips[i].samples > 0);
-            if (clips[i] != null) lengths[i] = clips[i].length;
-        }
-        check("One loop source only", humSource.loop && !lampSource.loop && !uiSource.loop);
-        check("3 dedicated audio sources", GetComponentsInChildren<AudioSource>().Length == 3);
-        check("No 3D audio", humSource.spatialBlend == 0 && lampSource.spatialBlend == 0 && uiSource.spatialBlend == 0);
-        IntroFrame initial = EvaluateIntro(0), logoPeak = EvaluateIntro(2), black = EvaluateIntro(3.9f), titleOnly = EvaluateIntro(5), lighting = EvaluateIntro(7), complete = EvaluateIntro(9.3f);
-        check("Logo begins transparent", initial.logo == 0 && initial.background == 0 && initial.menu == 0);
-        check("Logo is isolated", logoPeak.logo == 1 && logoPeak.title == 0 && logoPeak.background == 0);
-        check("Complete black between screens", black.logo == 0 && black.title == 0 && black.background == 0);
-        check("Title only during dark", titleOnly.title > 0 && titleOnly.logo == 0 && titleOnly.background == 0 && titleOnly.menu == 0);
-        check("Gradual lamp reveal", lighting.background > 0 && lighting.background < 1 && lighting.menu == 0);
-        check("Interactive menu after reveal", complete.title == 1 && complete.background == 1 && complete.menu == 1);
-        soundTrace.Clear();
-        switchPlayed = startupPlayed = firstRattlePlayed = humStarted = false;
-        UpdateIntro(6); UpdateIntro(6.5f); UpdateIntro(9.3f); UpdateIntro(15);
-        check("Switch once", soundTrace.FindAll(s => s == "switch").Count == 1);
-        check("Startup once", soundTrace.FindAll(s => s == "startup").Count == 1);
-        check("Hum once", soundTrace.FindAll(s => s == "hum-start").Count == 1);
-        check("Rattle once", soundTrace.FindAll(s => s == "initial-rattle").Count == 1);
-        check("Dim only, no strobe blackout", FlickerBrightness(.2f) >= .78f && FlickerBrightness(.53f) >= .78f);
-        check("Flicker returns to original", FlickerBrightness(1.5f) == 1 && FlickerBrightness(-1) == 1);
-        string scene = SceneManager.GetActiveScene().name;
-        ActivateMenu(0);
-        check("Start does not load game", SceneManager.GetActiveScene().name == scene && !string.IsNullOrEmpty(notification));
-        ValidateSettings(errors); checks++;
-        foreach (Vector2 size in new[] { new Vector2(1920,1080), new Vector2(1280,720), new Vector2(1024,768), new Vector2(2560,1080), new Vector2(960,540) })
-        {
-            float scale = Mathf.Min(size.x / ReferenceWidth, size.y / ReferenceHeight);
-            Vector2 offset = (size - new Vector2(ReferenceWidth, ReferenceHeight) * scale) * .5f;
-            foreach (Rect rect in menuRects)
-                check("Menu geometry " + size + " " + rect.y, rect.x * scale + offset.x >= 0 && rect.xMax * scale + offset.x <= size.x && rect.yMax * scale + offset.y <= size.y);
-        }
-        var report = new ValidationReport {
-            passed = errors.Count == 0, gameConnected = false, version = PreviewVersion,
-            unityVersion = Application.unityVersion, activeScene = scene, scope = "Standalone player assets, timeline, audio dispatch, settings and geometry; no capture or subjective listening.",
-            captureCount = 0, checks = checks, audioSources = GetComponentsInChildren<AudioSource>().Length,
-            errors = errors.ToArray(), soundDispatch = soundTrace.ToArray(), clipLengths = lengths
-        };
-        if (!string.IsNullOrEmpty(validationPath))
-        {
-            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(validationPath)));
-            File.WriteAllText(validationPath, JsonUtility.ToJson(report, true));
-        }
-        Debug.Log("PARALLAX_PREVIEW_VALIDATION " + report.passed + " checks=" + checks + " captures=0");
-        Application.Quit(report.passed ? 0 : 1);
     }
 }

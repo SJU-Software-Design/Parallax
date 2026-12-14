@@ -5,24 +5,27 @@ namespace ShadeLink.Beach
     public sealed class BeachHud:MonoBehaviour
     {
         public BeachGame game;
-        GUIStyle text,title,small,button,goal;
+        GUIStyle text,title,small,button;
         bool stageTravelTab;
         readonly Color paper=new Color(.98f,.97f,.91f),accent=new Color(.34f,.82f,1),ink=new Color(.035f,.12f,.17f,.94f);
         void Panel(Rect r,Color c){GUI.color=c;GUI.DrawTexture(r,Texture2D.whiteTexture);GUI.color=Color.white;}
-        static string ControlGuide() => PlayerControls.BindingLabel(PlayerControls.Action.Forward)+"/"+
-            PlayerControls.BindingLabel(PlayerControls.Action.Left)+"/"+PlayerControls.BindingLabel(PlayerControls.Action.Backward)+"/"+
-            PlayerControls.BindingLabel(PlayerControls.Action.Right)+" 이동 · "+
-            PlayerControls.BindingLabel(PlayerControls.Action.Jump)+" 점프 · "+PlayerControls.BindingLabel(PlayerControls.Action.Grab)+
-            " 잡기/놓기 · "+PlayerControls.BindingLabel(PlayerControls.Action.Interact)+" 승선/출항 · "+
-            PlayerControls.BindingLabel(PlayerControls.Action.Reset)+" 구역 초기화 · Shift+"+
-            PlayerControls.BindingLabel(PlayerControls.Action.Reset)+" 전체 초기화 · "+
-            PlayerControls.BindingLabel(PlayerControls.Action.Hints)+" 안내 · Esc 메뉴";
         void OnGUI()
         {
             if(game==null)return;
-            if(text==null){text=new GUIStyle(GUI.skin.label){font=(Resources.Load<Font>("HelpHudFonts/NotoSansKR-Regular") ?? game.font),fontSize=22,wordWrap=true};text.normal.textColor=paper;title=new GUIStyle(text){fontSize=38,fontStyle=FontStyle.Bold};small=new GUIStyle(text){fontSize=18};button=new GUIStyle(GUI.skin.button){font=(Resources.Load<Font>("HelpHudFonts/NotoSansKR-Regular") ?? game.font),fontSize=24};goal=new GUIStyle(small){fontStyle=FontStyle.Bold};goal.normal.textColor=new Color(1,.78f,.38f);}
-            float textScale=global::GameShellSettingsRuntime.TextScale;
-            text.fontSize=Mathf.RoundToInt(22*textScale);title.fontSize=Mathf.RoundToInt(38*textScale);small.fontSize=Mathf.RoundToInt(18*textScale);button.fontSize=Mathf.RoundToInt(24*textScale);goal.fontSize=small.fontSize;
+            if (text == null)
+            {
+                var font = Resources.Load<Font>("HelpHudFonts/NotoSansKR-Regular") ?? game.font;
+                text = new GUIStyle(GUI.skin.label) { font = font, wordWrap = true };
+                text.normal.textColor = paper;
+                title = new GUIStyle(text) { fontStyle = FontStyle.Bold };
+                small = new GUIStyle(text);
+                button = new GUIStyle(GUI.skin.button) { font = font };
+            }
+            float textScale = global::GameShellSettingsRuntime.TextScale;
+            text.fontSize = Mathf.RoundToInt(22 * textScale);
+            title.fontSize = Mathf.RoundToInt(38 * textScale);
+            small.fontSize = Mathf.RoundToInt(18 * textScale);
+            button.fontSize = Mathf.RoundToInt(24 * textScale);
             GUI.matrix=Matrix4x4.TRS(Vector3.zero,Quaternion.identity,new Vector3(Screen.width/1600f,Screen.height/900f,1));
             if(game.skyShip!=null&&(game.skyShip.Departing||game.won))
             {
@@ -82,16 +85,6 @@ namespace ShadeLink.Beach
                 GUI.Label(new Rect(366,785,870,29),"v"+Application.version+" · 4개 구역 · 물 접촉 시 복귀 · 돌의 무게·천막 다리와 하늘 항해",small);
             }
         }
-        void DrawHoistLink(float progress)
-        {
-            Color orange=new Color(1,.60f,.19f),teal=new Color(.22f,.90f,.84f);
-            GUI.color=orange;GUI.Label(new Rect(47,185,300,28),"① 추 받침  ↓",small);
-            GUI.color=teal;GUI.Label(new Rect(382,185,300,28),"② 천막 다리  ↑",small);GUI.color=Color.white;
-            Panel(new Rect(48,226,288,6),new Color(.22f,.28f,.30f));
-            Panel(new Rect(383,226,288,6),new Color(.22f,.28f,.30f));
-            Panel(new Rect(48+276*progress,221,12,16),orange);
-            Panel(new Rect(383+276*progress,221,12,16),teal);
-        }
         void DrawEnding()
         {
             var ship=game.skyShip;if(ship==null)return;
@@ -104,34 +97,6 @@ namespace ShadeLink.Beach
                 GUI.Label(new Rect(300,320,1000,100),"PARALLAX",endTitle);
                 GUI.Label(new Rect(300,430,1000,70),"시선 끝에서, 새로운 항해가 시작됩니다.",endText);GUI.color=Color.white;
             }
-        }
-        string HarborStatus()
-        {
-            var harbor=game.shadowHarbor;
-            if(harbor!=null&&!harbor.Solved)
-                return "선체 "+Mathf.RoundToInt(harbor.HullCoverage*100)+"% · 차양 "+Mathf.RoundToInt(harbor.CanopyCoverage*100)+
-                    "% · 바깥 빛 "+Mathf.RoundToInt(harbor.Clearance*100)+"% · 완성 "+Mathf.RoundToInt(harbor.Charge*100)+"%";
-            if(harbor!=null&&harbor.Materializing)return harbor.Dropping?"작은 배가 보드 앞 받침으로 떨어집니다":"그림자 완성 · 보드의 배가 작아지고 있습니다";
-            var boat=game.boat;
-            if(boat==null)return "세워진 제작 보드에서 그림자 배를 완성하세요";
-            if(boat.Arrived)return "";
-            if(boat.Departed)return "배의 실제 그늘 안에서 항해 중";
-            if(boat.IsAboard)return "승선 완료 · 그늘 안에서 E 출항";
-            if(game.held==boat.Prop)return "손에 든 배를 출항 부두 앞 물에 크게 놓으세요";
-            if(BeachWater.Supports(boat.Prop))return "물에 놓인 배의 그늘진 갑판에 올라타세요";
-            return "보드 앞에 떨어진 작은 배를 직접 잡아 물가로 가져가세요";
-        }
-        string FirstGateStatus()
-        {
-            var gate=game.lightGate;
-            if(gate==null)return "태양빛 → 거울 → 두 수신기";
-            if(gate.unlocked)return "두 수신기 연결 완료 · 열린 게이트 너머로 그늘을 이으세요";
-            if(game.mirror!=null&&game.held==game.mirror.prop)
-                return "거울을 내려놓으세요 · 안착한 거울만 빛을 연결합니다";
-            if(game.mirror!=null&&game.mirror.prop.placement!=null&&!game.mirror.prop.placement.Ready)
-                return "거울이 안착하면 반사광이 연결됩니다";
-            int total=gate.sensors==null?2:gate.sensors.Length;
-            return "빛 → 거울 → 수신기  "+gate.LitSensors+" / "+total+"  ·  충전 "+Mathf.RoundToInt(gate.charge*100)+"%";
         }
     }
 }

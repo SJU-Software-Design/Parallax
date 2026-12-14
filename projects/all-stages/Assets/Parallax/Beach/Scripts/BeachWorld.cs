@@ -223,15 +223,6 @@ namespace ShadeLink.Beach
             Box("거울 설치 구역 테두리",new Vector3(-1.1f,.012f,13.3f),new Vector3(3.5f,.025f,2.2f),foam,solid:false,shadow:false);
             Box("거울 설치 구역 안쪽",new Vector3(-1.1f,.028f,13.3f),new Vector3(3.3f,.008f,2.0f),sand,solid:false,shadow:false);
         }
-        static void GoalLandmark()
-        {
-            Box("모래성 목표 깃대",new Vector3(1.9f,9.65f,97),new Vector3(.14f,6.1f,.14f),foam,solid:false);
-            var flag=Box("Beach goal flag",new Vector3(3.35f,11.8f,97),new Vector3(2.8f,1.75f,.055f),coral,solid:false,shadow:false);
-            flag.transform.rotation=Quaternion.Euler(0,-12,-4);
-            var stripe=Box("모래성 깃발 표식",new Vector3(3.35f,11.8f,96.96f),new Vector3(2.3f,.25f,.06f),foam,solid:false,shadow:false);
-            stripe.transform.rotation=flag.transform.rotation;
-            Label("모래성 정상",new Vector3(1.1f,8.1f,95.8f),.34f);
-        }
         static void ShadeStop(string name,Vector3 refuge,Vector2 size,float roofY,Vector3? mastFoot=null)
         {
             // Project the canopy towards the sun so its real shadow covers the

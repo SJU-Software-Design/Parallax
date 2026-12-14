@@ -26,7 +26,6 @@ namespace ShadeLink.Library
         public int checkpoint, respawns, grabs, drops;
         public string notice, invalidReason;
         public float noticeUntil;
-        public PlacementLesson lesson;
         public Vector3 GrabLocalPoint => Interaction.GrabLocalPoint;
         public Vector3 HeldDirection => Interaction.HeldDirection;
         readonly List<Vector3> placementSamples=new List<Vector3>();
@@ -61,7 +60,6 @@ namespace ShadeLink.Library
             foreach(var prop in props)prop.placement.ResetPlaced();
             lighting.Rebuild();SyncView();
             gameObject.AddComponent<LibraryHud>().game=this;
-            lesson=gameObject.AddComponent<PlacementLesson>();lesson.Configure(font,()=>active&&!won,()=>held==null?null:held.placement,()=>player.feet,()=>drops,()=>safe,LibraryLighting.ToSun);
             Cursor.visible=true;Cursor.lockState=CursorLockMode.None;
             Time.timeScale=0;
             if(placementTest)gameObject.AddComponent<PlacementValidation>();
@@ -88,7 +86,7 @@ namespace ShadeLink.Library
         public void ResetAll()
         {
             if(held!=null)Cancel(true);foreach(var p in props)p.Restore();
-            checkpoint=respawns=grabs=drops=0;elapsed=exposure=0;won=visitedUpper=false;lesson?.Restart();
+            checkpoint=respawns=grabs=drops=0;elapsed=exposure=0;won=visitedUpper=false;
             PlacePlayer(LibraryWorld.Checkpoints[0]);yaw=-1f;pitch=-.08f;lighting.Synchronize();SyncView();
         }
         public void ResetZone()
@@ -417,7 +415,6 @@ namespace ShadeLink.Library
             player.feet=controller.transform.position;player.grounded=motor.Grounded;
             SyncView();if(automated&&held!=null)AdvanceHeld(dt);
             UpdateExposure(dt);
-            lesson.Tick(dt);
             if(player.feet.y>.9f)visitedUpper=true;
             int next=LibraryWorld.CheckpointFor(player.feet,checkpoint);
             if(next>checkpoint&&safe&&player.grounded){checkpoint=next;Tell("0"+(checkpoint+1)+" 구역 저장 · R로 이 구역만 다시 시작할 수 있습니다.",6);}
